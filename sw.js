@@ -1,0 +1,62 @@
+/* ことばノート Service Worker
+   ページ本体（index.html）と assets/ 配下をキャッシュし、オフラインでも開けるようにする。
+   ※ このファイルの配置場所（assets/）より上位のパスはスコープに含められない配信環境では、
+     ページ本体への制御が効かない場合がある。その場合も登録自体は無害で、ページは通常通り動作する。 */
+const CACHE = 'kotoba-note-v2';
+const INDEX_URL = new URL('../index.html', self.location.href).href;
+const ROOT_URL = new URL('../', self.location.href).href;
+const CORE_PATHS = [
+  '../index.html',
+  '../',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(CORE_PATHS.map(function (p) {
+        const url = new URL(p, self.location.href).href;
+        return cache.add(url).catch(function () { /* 取れないものは無視 */ });
+      }));
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
+  const isNavigate = e.request.mode === 'navigate';
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(e.request).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); }).catch(function () {});
+        return res;
+      }).catch(function (err) {
+        /* オフラインでページ遷移に失敗したら、キャッシュ済みの本体を返す */
+        if (isNavigate) {
+          return caches.match(INDEX_URL, { ignoreSearch: true }).then(function (idx) {
+            if (idx) return idx;
+            return caches.match(ROOT_URL, { ignoreSearch: true }).then(function (root) {
+              if (root) return root;
+              throw err;
+            });
+          });
+        }
+        throw err;
+      });
+    })
+  );
+});
