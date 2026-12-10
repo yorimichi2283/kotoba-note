@@ -346,7 +346,7 @@
     <div class="smart-sub">
       <button onclick="toggleSmartBulk()">まとめて追加（複数行）</button>
       <button type="button" onclick="openImportFile()">取り込み</button>
-      <input id="import-file" class="import-file" type="file" accept=".json,application/json" onchange="importJsonFile(this)">
+      <input id="import-file" class="import-file" type="file" onchange="importJsonFile(this)">
     </div>
     <div class="smart-bulk hidden" id="smart-bulk">
       <textarea id="smart-bulk-text" placeholder="1行に1つずつ"></textarea>
@@ -1687,11 +1687,12 @@ function importJsonFile(input){
   if(!file) return;
   const reader = new FileReader();
   reader.onload = function(){
-    let result = null;
+    let data = null;
     try{
-      result = importItems(JSON.parse(String(reader.result||'').replace(/^\uFEFF/,'')));
-    }catch(e){ result = null; }
-    if(!result){ showImportResult('取り込めませんでした'); return; }
+      data = JSON.parse(String(reader.result||'').replace(/^\uFEFF/,''));
+    }catch(e){ showImportResult('ファイルの中身を読み取れませんでした'); return; }
+    const result = importItems(data);
+    if(!result){ showImportResult('取り込み用のファイルではありません'); return; }
     if(result.added>0){ quizState = null; saveStore(); }
     render();
     let msg = result.added+'件取り込みました';
