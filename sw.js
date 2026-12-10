@@ -1,13 +1,10 @@
-/* ことばノート Service Worker
-   ページ本体（index.html）と assets/ 配下をキャッシュし、オフラインでも開けるようにする。
-   ※ このファイルの配置場所（assets/）より上位のパスはスコープに含められない配信環境では、
-     ページ本体への制御が効かない場合がある。その場合も登録自体は無害で、ページは通常通り動作する。 */
-const CACHE = 'kotoba-note-v2';
-const INDEX_URL = new URL('../index.html', self.location.href).href;
-const ROOT_URL = new URL('../', self.location.href).href;
+/* ことばノート Service Worker */
+const CACHE = 'kotoba-note-v3';
+const INDEX_URL = new URL('./index.html', self.location.href).href;
+const ROOT_URL = new URL('./', self.location.href).href;
 const CORE_PATHS = [
-  '../index.html',
-  '../',
+  './index.html',
+  './',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -45,7 +42,6 @@ self.addEventListener('fetch', function (e) {
         caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); }).catch(function () {});
         return res;
       }).catch(function (err) {
-        /* オフラインでページ遷移に失敗したら、キャッシュ済みの本体を返す */
         if (isNavigate) {
           return caches.match(INDEX_URL, { ignoreSearch: true }).then(function (idx) {
             if (idx) return idx;
