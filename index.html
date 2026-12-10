@@ -229,6 +229,7 @@
   .smart-go:active{transform:scale(.97)}
   .smart-sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
   .smart-sub button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted);min-height:36px;font-family:inherit}
+  .import-file{display:none}
   .smart-bulk{margin-top:10px}
   .smart-bulk textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--text);font-family:inherit;min-height:110px;resize:vertical;line-height:1.6;outline:none}
   .smart-bulk textarea:focus{border-color:var(--accent)}
@@ -344,6 +345,8 @@
     </div>
     <div class="smart-sub">
       <button onclick="toggleSmartBulk()">まとめて追加（複数行）</button>
+      <button type="button" onclick="openImportFile()">取り込み</button>
+      <input id="import-file" class="import-file" type="file" accept=".json,application/json" onchange="importJsonFile(this)">
     </div>
     <div class="smart-bulk hidden" id="smart-bulk">
       <textarea id="smart-bulk-text" placeholder="1行に1つずつ"></textarea>
@@ -1601,6 +1604,105 @@ function undoSmartBatch(){
   saveStore(); render();
   const box = document.getElementById('smart-result');
   if(box){ box.innerHTML = '<h4>取り消しました</h4>'; setTimeout(()=>{ box.classList.add('hidden'); }, 1800); }
+}
+/* ===== JSON取り込み（ファイルから単語・フレーズをマージ） ===== */
+function showImportResult(msg){
+  const box = document.getElementById('smart-result');
+  if(!box) return;
+  box.innerHTML = '<h4>'+escapeHtml(msg)+'</h4>';
+  box.classList.remove('hidden');
+}
+function openImportFile(){
+  const input = document.getElementById('import-file');
+  if(input) input.click();
+}
+function importStr(v){ return typeof v==='string' ? v.trim() : ''; }
+function importNorm(s){ return String(s==null?'':s).trim().replace(/\s+/g,' ').toLowerCase(); }
+function importKind(text, type, code, lexHit){
+  const t = importStr(type).toLowerCase();
+  if(t==='word' || t==='vocab') return 'vocab';
+  if(t==='phrase' || t==='phrases') return 'phrases';
+  if(lexHit) return lexHit.kind;
+  const words = text.split(' ').filter(Boolean);
+  if(code==='ko'){
+    if(/[?？!]/.test(text) || /(요|니다|세요|주세요|있어요|없어요|입니다|입니까|예요|에요)\s*$/.test(text) || words.length>=2) return 'phrases';
+  } else {
+    if(/[?.!]/.test(text) || words.length>=3 || /(please|thank|sorry|excuse|hello|good |let's|i |you |could |would |can |do you|how |what |where |when )/.test(text.toLowerCase())) return 'phrases';
+  }
+  return 'vocab';
+}
+function importItems(data){
+  if(!data || typeof data!=='object' || Array.isArray(data)) return null;
+  const groups = [['en', data.english || data.en], ['ko', data.korean || data.ko]];
+  if(!groups.some(function(g){ return Array.isArray(g[1]); })) return null;
+  let added = 0, skippedDup = 0, skippedInvalid = 0, seq = 0;
+  groups.forEach(function(group){
+    const code = group[0], list = group[1];
+    if(!Array.isArray(list)) return;
+    const seen = {};
+    store[code].phrases.forEach(function(p){ seen[importNorm(p.t)] = 1; });
+    store[code].vocab.forEach(function(v){ seen[importNorm(v.w)] = 1; });
+    list.forEach(function(item){
+      if(!item || typeof item!=='object'){ skippedInvalid++; return; }
+      const text = (importStr(item.text) || importStr(item.t) || importStr(item.w)).replace(/\s+/g,' ');
+      if(!text){ skippedInvalid++; return; }
+      const key = importNorm(text);
+      if(seen[key]){ skippedDup++; return; }
+      seen[key] = 1;
+      const lexHit = LEX[code][text.toLowerCase()] || LEX[code][text.toLowerCase().replace(/[?.!]$/,'')] || null;
+      const kind = importKind(text, item.type, code, lexHit);
+      const meaning = importStr(item.meaning) || importStr(item.jp) || importStr(item.m)
+        || (lexHit ? (lexHit.jp || lexHit.m) : '') || '意味を確認して編集';
+      const catRaw = importStr(item.category) || importStr(item.cat);
+      const cat = (CATEGORIES.indexOf(catRaw)>=0 && catRaw!=='未分類') ? catRaw
+        : ((lexHit && lexHit.cat) || inferCategory(text, meaning) || (kind==='phrases' ? '日常会話' : 'その他'));
+      const reading = importStr(item.reading) || importStr(item.r) || (lexHit && lexHit.r)
+        || (code==='ko' ? hangulToRomaji(text) : enToKana(text));
+      const example = importStr(item.example) || importStr(item.ex);
+      const exampleJp = importStr(item.exampleJp) || importStr(item.exJp) || importStr(item.exampleMeaning);
+      const id = uid()+'-'+(++seq);
+      if(kind==='phrases'){
+        const notes = [];
+        const note = importStr(item.note) || importStr(item.n);
+        if(note) notes.push(note);
+        if(example && importNorm(example)!==key) notes.push(exampleJp ? example+'\n'+exampleJp : example);
+        store[code].phrases.push({ id:id, t:text, r:reading, jp:meaning, n:notes.join('\n'), cat:cat });
+      } else {
+        const poss = ['名詞','動詞','形容詞','副詞','表現','その他'];
+        const posRaw = importStr(item.pos);
+        const pos = poss.indexOf(posRaw)>=0 ? posRaw
+          : ((lexHit && lexHit.pos) || (code==='ko' ? inferPosKo(text) : inferPosEn(text)));
+        store[code].vocab.push({ id:id, w:text, r:reading, pos:pos, m:meaning,
+          ex: example || (lexHit ? lexHit.ex||'' : ''),
+          exJp: example ? exampleJp : (lexHit ? lexHit.exJp||'' : ''), cat:cat });
+      }
+      added++;
+    });
+  });
+  return { added:added, skippedDup:skippedDup, skippedInvalid:skippedInvalid };
+}
+function importJsonFile(input){
+  const file = input && input.files && input.files[0];
+  if(input) input.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    let result = null;
+    try{
+      result = importItems(JSON.parse(String(reader.result||'').replace(/^\uFEFF/,'')));
+    }catch(e){ result = null; }
+    if(!result){ showImportResult('取り込めませんでした'); return; }
+    if(result.added>0){ quizState = null; saveStore(); }
+    render();
+    let msg = result.added+'件取り込みました';
+    const skipped = [];
+    if(result.skippedDup) skipped.push('重複'+result.skippedDup+'件はスキップ');
+    if(result.skippedInvalid) skipped.push(result.skippedInvalid+'件はスキップ');
+    if(skipped.length) msg += '（'+skipped.join('、')+'）';
+    showImportResult(msg);
+  };
+  reader.onerror = function(){ showImportResult('取り込めませんでした'); };
+  reader.readAsText(file);
 }
 function refreshSmartLang(){
   const input = document.getElementById('smart-input');
