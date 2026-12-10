@@ -221,9 +221,7 @@
   }
   /* === AIにおまかせ追加（v5） === */
   .smart-card{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:18px;margin:14px 0 16px;box-shadow:0 6px 20px rgba(0,0,0,.07)}
-  .smart-card h2{margin:0 0 4px;font-size:19px;line-height:1.35}
-  .smart-card h2 .ai-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;vertical-align:2px;margin-right:7px;letter-spacing:.04em}
-  .smart-card .smart-lead{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+  .smart-card h2{margin:0 0 12px;font-size:19px;line-height:1.35}
   .smart-row{display:flex;gap:8px}
   .smart-row input{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:0 18px;font-size:17px;color:var(--text);outline:none;min-height:52px;min-width:0}
   .smart-row input:focus{border-color:var(--accent)}
@@ -234,9 +232,6 @@
   .smart-bulk{margin-top:10px}
   .smart-bulk textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--text);font-family:inherit;min-height:110px;resize:vertical;line-height:1.6;outline:none}
   .smart-bulk textarea:focus{border-color:var(--accent)}
-  .smart-auto{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-  .smart-auto span{font-size:11.5px;font-weight:700;background:var(--surface2);color:var(--muted);border-radius:999px;padding:4px 9px}
-  .smart-auto span b{color:var(--text)}
   .smart-result{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
   .smart-result h4{margin:0 0 8px;font-size:14px}
   .smart-item{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}
@@ -258,7 +253,7 @@
   .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .hero h2{font-size:16px;margin:0}
   .hero p{font-size:12.5px;margin-top:3px}
-  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:0}
   .stat{background:transparent;padding:0;display:flex;align-items:baseline;gap:5px}
   .stat b{font-size:18px}
   .stat span{font-size:11px}
@@ -331,12 +326,6 @@
   </nav>
 
   <section class="hero">
-    <div class="hero-top">
-      <div>
-        <h2 id="hero-title">英語 — 自分で集める、マイフレーズ＆単語ノート</h2>
-        <p id="hero-desc">フレーズ・単語・文法は、気になったものを自分で追加して育てるノートです。追加した内容はこの端末に保存されるので、オフラインでもそのまま残ります。発音は端末の読み上げ機能を使います。</p>
-      </div>
-    </div>
     <div class="stats">
       <div class="stat"><b id="stat-phrases">0</b><span>フレーズ</span></div>
       <div class="stat"><b id="stat-vocab">0</b><span>単語</span></div>
@@ -347,26 +336,21 @@
     <div class="progress-label" id="prog-label">覚えた：0件</div>
   </section>
 
-  <section class="smart-card" id="smart-card" aria-label="AIにおまかせ追加">
-    <h2><span class="ai-badge">AIにおまかせ</span><span id="smart-title">単語・フレーズを入れるだけ</span></h2>
-    <p class="smart-lead" id="smart-lead">覚えたい言葉を1つ入れてボタンを押すだけ。単語かフレーズか、カテゴリー、品詞、読み方、例文はアプリが自動で判断して振り分けます。日本語で入れても、今の言語の言い方に変換して登録します。</p>
+  <section class="smart-card" id="smart-card" aria-label="単語・フレーズ追加">
+    <h2>単語・フレーズを追加</h2>
     <div class="smart-row">
       <input id="smart-input" type="text" placeholder="例：Thank you / 감사합니다 / ありがとう" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();smartAddSingle();}">
-      <button class="smart-go" onclick="smartAddSingle()">AIに任せて追加</button>
+      <button class="smart-go" onclick="smartAddSingle()">追加</button>
     </div>
     <div class="smart-sub">
       <button onclick="toggleSmartBulk()">まとめて追加（複数行）</button>
-      <span style="font-size:12px;color:var(--muted)">入力先は上の言語タブ（英語／韓国語）です</span>
     </div>
     <div class="smart-bulk hidden" id="smart-bulk">
-      <textarea id="smart-bulk-text" placeholder="1行に1つずつ入れてください。単語とフレーズが混ざっていても、自動で振り分けます。"></textarea>
+      <textarea id="smart-bulk-text" placeholder="1行に1つずつ"></textarea>
       <div class="smart-actions">
-        <button class="smart-view" onclick="smartAddBulk()">まとめてAIに任せる</button>
+        <button class="smart-view" onclick="smartAddBulk()">まとめて追加</button>
         <button class="smart-undo" onclick="toggleSmartBulk()">閉じる</button>
       </div>
-    </div>
-    <div class="smart-auto" aria-label="自動で判断する項目">
-      <span>保存先 <b>単語／フレーズ</b></span><span>カテゴリー <b>自動</b></span><span>品詞 <b>自動</b></span><span>読み方 <b>自動生成</b></span><span>例文 <b>自動生成</b></span><span>重複 <b>自動で回避</b></span>
     </div>
     <div class="smart-result hidden" id="smart-result"></div>
   </section>
@@ -408,8 +392,6 @@
 /* ===== 参考資料：発音・読み方ガイド（最初から入っている解説コンテンツ） ===== */
 const REF = {
 en: {
-  heroTitle: "英語 — 入れるだけ、あとはAIにおまかせ",
-  heroDesc: "覚えたい単語・フレーズを入れるだけで、単語／フレーズの振り分け、カテゴリー、品詞、読み方、例文はアプリが自動で判断します。細かく自分で書きたいときだけ、下の手動フォームを使ってください。追加した内容はこの端末に保存されます。",
   pronCells: [
     {s:"θ / ð", r:"th の音", how:"舌先を上下の歯で軽く挟んで息を出す。think の θ は無声、this の ð は声を出す。日本語の「ス／ズ」で代用しない。", ex:"think, thank, this, that"},
     {s:"r", r:"巻き舌にしない R", how:"舌をどこにも付けず、口を少しすぼめて「ウ」に近い音から入る。right / rice。", ex:"right, really, arrive"},
@@ -429,8 +411,6 @@ en: {
   ]
 },
 ko: {
-  heroTitle: "韓国語 — 入れるだけ、あとはAIにおまかせ",
-  heroDesc: "覚えたい単語・フレーズを入れるだけで、単語／フレーズの振り分け、カテゴリー、品詞、読み方、例文はアプリが自動で判断します。日本語で入れても韓国語に変換して登録します。発音・読み方ガイドと、ハングルの打ち方（2ボル式）練習は参考資料として入っています。",
   pronCells: [
     {s:"ㄱ", r:"k / g", how:"カ行に近い。語頭は濁らない k、母音の間では g に近く濁る。", ex:"가다 カダ"},
     {s:"ㄴ", r:"n", how:"ナ行。そのまま日本語の「ン／ナ」に近い。", ex:"나 ナ（私）"},
@@ -1146,8 +1126,6 @@ function renderQuiz(){
 /* ===== メイン描画 ===== */
 function render(){
   const d = REF[lang];
-  document.getElementById('hero-title').textContent = d.heroTitle;
-  document.getElementById('hero-desc').textContent = d.heroDesc;
   document.getElementById('stat-phrases').textContent = store[lang].phrases.length;
   document.getElementById('stat-vocab').textContent = store[lang].vocab.length;
   document.getElementById('stat-grammar').textContent = store[lang].grammar.length;
@@ -1627,8 +1605,6 @@ function undoSmartBatch(){
 function refreshSmartLang(){
   const input = document.getElementById('smart-input');
   if(input) input.placeholder = lang==='en' ? '例：Thank you / reservation / ありがとう' : '例：감사합니다 / 물 / ありがとう';
-  const lead = document.getElementById('smart-lead');
-  if(lead) lead.textContent = '覚えたい言葉を1つ入れてボタンを押すだけ。単語かフレーズか、カテゴリー、品詞、読み方、例文はアプリが自動で判断して振り分けます。日本語で入れても、今の言語（'+(lang==='en'?'英語':'韓国語')+'）の言い方に変換して登録します。';
 }
 const _origSetLangSmart = setLang;
 setLang = function(l){ _origSetLangSmart(l); refreshSmartLang(); };
