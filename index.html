@@ -639,6 +639,15 @@ function saveStore(){
   if(cleared) saveStore();
 })();
 function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*100000).toString(36); }
+/* idが無い・重複している項目（シード投入分など）にidを補う。削除・編集が効かなくなるため */
+(function(){
+  let fixed=false;
+  ['en','ko'].forEach(function(l){ ['phrases','vocab','grammar'].forEach(function(k){
+    const seen=new Set();
+    store[l][k].forEach(function(it){ if(!it.id || seen.has(it.id)){ it.id=uid(); fixed=true; } seen.add(it.id); });
+  }); });
+  if(fixed) saveStore();
+})();
 
 let lang = 'en';
 let tab = 'phrases';
