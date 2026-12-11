@@ -349,7 +349,7 @@
       <input id="import-file" class="import-file" type="file" onchange="importJsonFile(this)">
     </div>
     <div class="smart-bulk hidden" id="smart-bulk">
-      <textarea id="smart-bulk-text" placeholder="1行に1つずつ（例：dialect | 方言 | ダイアレクト | Kansai dialect）"></textarea>
+      <textarea id="smart-bulk-text" placeholder="1行に1つずつ（例：dialect | 方言 | Kansai dialect）"></textarea>
       <div class="smart-actions">
         <button class="smart-view" onclick="smartAddBulk()">まとめて追加</button>
         <button class="smart-undo" onclick="toggleSmartBulk()">閉じる</button>
@@ -387,7 +387,7 @@
 
   <footer>
     音声ボタン 🔊 を押すと端末の音声合成で読み上げます。英語は en-US、韓国語は ko-KR の音声を使用します（端末に音声データがない場合は読み上げできないことがあります）。<br>
-    韓国語の読み方はローマ字表記（文化観光部2000年式を基本に、実際の発音に近い表記を併記）です。英語の読み方はカタカナ＋発音記号です。
+    韓国語の読み方はローマ字表記（文化観光部2000年式を基本に、実際の発音に近い表記を併記）です。
   </footer>
 </div>
 
@@ -438,6 +438,36 @@ ko: {
 };
 </script>
 <script>
+/* seed179: 初期データ投入（1回だけ） */
+(function(){
+  try{
+    var KEY='kotoba-note-v1';
+    var raw=localStorage.getItem(KEY);
+    var store=raw?JSON.parse(raw):null;
+    if(!store||!store.en||!store.ko){ store={en:{phrases:[],vocab:[],grammar:[]},ko:{phrases:[],vocab:[],grammar:[]},learned:[]}; }
+    if(store.seeded179) return;
+    var seed=[{"t": "forcibly", "m": "物理的に・力ずくで", "ex": "He forcibly opened the door.", "cat": "日常会話", "kind": "vocab"}, {"t": "by force", "m": "力を使って", "ex": "I was taken away by force.", "cat": "日常会話", "kind": "vocab"}, {"t": "against one's will", "m": "本人の意思に反して", "ex": "I was kissed against my will.", "cat": "日常会話", "kind": "phrases"}, {"t": "force someone to do", "m": "〜するよう強いる", "ex": "She was forced to eat it.", "cat": "日常会話", "kind": "phrases"}, {"t": "You bet!", "m": "もちろん！／その通り！／どういたしまして（返答）", "ex": "", "cat": "あいさつ", "kind": "phrases"}, {"t": "in no time", "m": "すぐに・あっという間に", "ex": "You'll get used to it in no time.", "cat": "日常会話", "kind": "phrases"}, {"t": "Let's do our best together!", "m": "一緒に頑張ろう", "ex": "Let's work hard together! / Let's give it our all together!", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I'm the same when I travel abroad.", "m": "私も海外行く時そんな感じ", "ex": "I'm like that too when I go abroad.", "cat": "旅行", "kind": "phrases"}, {"t": "It is what it is.", "m": "どうしようもない・仕方ないね", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "tax processing", "m": "税務処理・税金に関する処理全般", "ex": "", "cat": "仕事・学校", "kind": "vocab"}, {"t": "dialect", "m": "方言", "ex": "Kansai dialect / He speaks in a local dialect.", "cat": "日常会話", "kind": "vocab"}, {"t": "regional accent", "m": "地方のアクセント・言葉のなまり", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "What you're saying is really informative.", "m": "あなたの言っていることは本当に勉強になります", "ex": "I'm learning a lot from what you say. / I learn a lot from you.", "cat": "仕事・学校", "kind": "phrases"}, {"t": "for the first time in ~", "m": "〜ぶりに", "ex": "I visited Japan for the first time in five years.", "cat": "日常会話", "kind": "phrases"}, {"t": "get back into ~", "m": "また〜を本格的に始める・再開する", "ex": "I'm getting back into studying English.", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I'm getting back into serious studying for the first time in a year.", "m": "1年ぶりに本格的に勉強する", "ex": "", "cat": "仕事・学校", "kind": "phrases"}, {"t": "seriously", "m": "本格的に", "ex": "", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I try to find different ways to say things and look them up.", "m": "別の言い方がないか探して調べたりしてる", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "ways to say it", "m": "言い方", "ex": "Is there another way to say this?", "cat": "日常会話", "kind": "phrases"}, {"t": "look up", "m": "調べる（辞書・ネットで情報を探す）", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "rewatch", "m": "見返す", "ex": "Watch the video again. / Rewatch the video.", "cat": "日常会話", "kind": "vocab"}, {"t": "a week's worth of ~", "m": "1週間分の〜", "ex": "a week's worth of laundry / three weeks' worth of emails", "cat": "食事", "kind": "phrases"}, {"t": "I have three weeks' worth of work to catch up on.", "m": "3週間分たまった仕事を片付けないといけない", "ex": "catch up on = 遅れを取り戻す・片付ける", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I need to do a week's worth of laundry.", "m": "1週間分の洗濯をしないといけない", "ex": "do laundry = 洗濯をする", "cat": "食事", "kind": "phrases"}, {"t": "Maintaining the status quo is the beginning of decline.", "m": "現状維持は衰退の始まり", "ex": "status quo = 現状／decline = 衰退", "cat": "日常会話", "kind": "phrases"}, {"t": "Standing still is the beginning of falling behind.", "m": "現状維持は衰退の始まり（より自然・ビジネス的）", "ex": "", "cat": "仕事・学校", "kind": "phrases"}, {"t": "keep in touch", "m": "連絡を取り続ける", "ex": "We've kept in touch for years.", "cat": "あいさつ", "kind": "phrases"}, {"t": "I find it interesting that ~", "m": "〜なのが不思議・興味深いと思う", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "Even though we've never met.", "m": "会ったことないのに", "ex": "even though ~ = 〜なのに", "cat": "日常会話", "kind": "phrases"}, {"t": "Was it easy to get the hang of the job?", "m": "仕事は覚えやすかった？", "ex": "get the hang of ~ = コツをつかむ・慣れる", "cat": "仕事・学校", "kind": "phrases"}, {"t": "The deadline is tight.", "m": "納期が厳しい", "ex": "We have a tight deadline.", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I could tell how much you love samurai.", "m": "どれだけ侍が好きか伝わった", "ex": "come across = 伝わる／I could tell = 感じ取れた", "cat": "日常会話", "kind": "phrases"}, {"t": "It tastes 100 times better than at a restaurant.", "m": "レストランで食べるより100倍美味い", "ex": "way better = 断然良い", "cat": "食事", "kind": "phrases"}, {"t": "by ~ing", "m": "〜することで", "ex": "I learn English by watching movies.", "cat": "仕事・学校", "kind": "vocab"}, {"t": "read between the lines", "m": "行間を読む・言葉の裏の真意を汲み取る", "ex": "She said she's \"fine,\" but if you read between the lines, she's actually upset.", "cat": "日常会話", "kind": "phrases"}, {"t": "read the room", "m": "空気を読む", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "I'm checking into the hotel today.", "m": "今日ホテルにチェックインする予定", "ex": "check in = チェックインする", "cat": "交通・移動", "kind": "phrases"}, {"t": "What size does it come in?", "m": "何サイズがあるの？", "ex": "What sizes do you offer?", "cat": "買い物", "kind": "phrases"}, {"t": "How many churros does it come with?", "m": "チュロス何本入ってる？", "ex": "How many churros are in it?", "cat": "食事", "kind": "phrases"}, {"t": "There are all kinds of people, after all.", "m": "色々な人がいるもんね", "ex": "Everyone's different, I guess.", "cat": "日常会話", "kind": "phrases"}, {"t": "just in case", "m": "念のため・万が一に備えて", "ex": "Take an umbrella just in case.", "cat": "日常会話", "kind": "phrases"}, {"t": "How long does it take from here?", "m": "ここからどのくらいかかる？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "How long do people usually date before becoming a couple?", "m": "普通、どのくらいの期間デートしてから付き合うの？", "ex": "We're dating. = 付き合っている", "cat": "日常会話", "kind": "phrases"}, {"t": "I looked everywhere.", "m": "探し回ったよ", "ex": "I searched everywhere. / I went looking all over the place.", "cat": "日常会話", "kind": "phrases"}, {"t": "Was this used back then?", "m": "当時これ使われてたの？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "Oh, so this is what rural Korea is like.", "m": "韓国の田舎ってこんな感じなんだ", "ex": "this is what ~ is like = 〜ってこういう感じなんだ／the countryside = 田舎", "cat": "旅行", "kind": "phrases"}, {"t": "missing", "m": "行方不明の・いなくなった", "ex": "He's missing. / a missing person = 行方不明者", "cat": "日常会話", "kind": "vocab"}, {"t": "whereabouts unknown", "m": "所在不明（硬い表現）", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "How did you find out?", "m": "どうやって知った？", "ex": "find out = 調べたり聞いたりして知る", "cat": "日常会話", "kind": "phrases"}, {"t": "laugh about ~", "m": "〜について笑う・〜を笑い話にする", "ex": "We can laugh about the same things.", "cat": "日常会話", "kind": "phrases"}, {"t": "for years", "m": "何年もの間・何年経っても", "ex": "for a long time = 長い間", "cat": "日常会話", "kind": "vocab"}, {"t": "Let's both have a good day!", "m": "お互いいい日にしよう", "ex": "Let's make it a good day for both of us!", "cat": "あいさつ", "kind": "phrases"}, {"t": "I don't think this is a popular place for foreigners.", "m": "ここは外国人に人気の場所じゃないと思う", "ex": "among foreigners = 外国人の間で", "cat": "旅行", "kind": "phrases"}, {"t": "end up ~ing", "m": "結局〜することになる", "ex": "I ended up staying home. / We ended up at a bar.", "cat": "日常会話", "kind": "phrases"}, {"t": "It's funny how ~", "m": "〜って面白いよね・不思議だよね", "ex": "It's funny how time flies.", "cat": "日常会話", "kind": "phrases"}, {"t": "get together", "m": "集まる・一緒に会う", "ex": "Let's get together sometime.", "cat": "日常会話", "kind": "vocab"}, {"t": "even asking", "m": "尋ねることさえ", "ex": "Even asking is difficult.", "cat": "日常会話", "kind": "vocab"}, {"t": "that's fine with me", "m": "私は構わない", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "It doesn't make sense to me", "m": "私には理解できない・腑に落ちない", "ex": "make sense = 筋が通る・理解できる", "cat": "日常会話", "kind": "phrases"}, {"t": "to each their own", "m": "人それぞれだ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "suppose", "m": "〜だと思う・〜と仮定する", "ex": "I suppose so. = まあ、そうだと思う。", "cat": "日常会話", "kind": "vocab"}, {"t": "devote A to B", "m": "AをBに捧げる・注ぐ", "ex": "devote myself to a film", "cat": "日常会話", "kind": "phrases"}, {"t": "a ton of ~", "m": "大量の〜・たくさんの〜", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "capture", "m": "捉える・記録する", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "elevate", "m": "高める・引き上げる", "ex": "elevate the storytelling", "cat": "日常会話", "kind": "vocab"}, {"t": "take ~ away", "m": "〜を奪う・取り去る", "ex": "that takes that all away", "cat": "日常会話", "kind": "phrases"}, {"t": "How are you going to get there?", "m": "どうやっていくつもり？", "ex": "How are you planning to go?", "cat": "交通・移動", "kind": "phrases"}, {"t": "It exists only in Shizuoka.", "m": "静岡にしかない", "ex": "Only in Shizuoka.", "cat": "旅行", "kind": "phrases"}, {"t": "Did you go on a date with someone new?", "m": "新しい人とはデートした？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "local train", "m": "各駅列車", "ex": "all-stations train", "cat": "交通・移動", "kind": "vocab"}, {"t": "motion sickness", "m": "乗り物酔い", "ex": "", "cat": "交通・移動", "kind": "vocab"}, {"t": "since then", "m": "それ以来", "ex": "every time I go back to Thailand = タイに行くたびに", "cat": "旅行", "kind": "vocab"}, {"t": "getting closer", "m": "仲良くなっていく・距離が縮まる", "ex": "", "cat": "あいさつ", "kind": "vocab"}, {"t": "I was living without thinking about anything.", "m": "何考えずに生きていた", "ex": "I was living mindlessly.", "cat": "日常会話", "kind": "phrases"}, {"t": "Let's go there and rent a car.", "m": "そこ行って車予約しよう", "ex": "book a car", "cat": "交通・移動", "kind": "phrases"}, {"t": "Are you going to stay there the whole time?", "m": "ずっとそこに泊まる？", "ex": "", "cat": "交通・移動", "kind": "phrases"}, {"t": "We met once in Thailand, and since then, we've been meeting up and getting closer every time I go back to Thailand.", "m": "タイで1回会って、そっからタイに行くたびに会って仲良くなった", "ex": "", "cat": "旅行", "kind": "phrases"}, {"t": "I'd like to drop you off at your hotel, but we might end up parting ways at the station.", "m": "本当はホテルまで送りたいけど、もしかしたら駅解散かも", "ex": "drop off = 送り届ける／part ways = 解散する・別れる", "cat": "交通・移動", "kind": "phrases"}, {"t": "I haven't been here in a while.", "m": "久しぶりに来た", "ex": "It's been a while since I came here.", "cat": "日常会話", "kind": "phrases"}, {"t": "It was my mistake for not checking properly.", "m": "私の確認不足", "ex": "I didn't check carefully enough.", "cat": "交通・移動", "kind": "phrases"}, {"t": "It's about a 5-minute walk from the nearest station.", "m": "最寄駅から5分くらい", "ex": "", "cat": "交通・移動", "kind": "phrases"}, {"t": "I'm checking which one is less crowded.", "m": "混んでない方を調べてる", "ex": "the less crowded one = より空いている方", "cat": "交通・移動", "kind": "phrases"}, {"t": "You're very family-oriented.", "m": "家族思いだね", "ex": "You really care about your family.", "cat": "交通・移動", "kind": "phrases"}, {"t": "If it's crowded, we might have to wait for an hour.", "m": "混んでたら1時間待つ", "ex": "", "cat": "交通・移動", "kind": "phrases"}, {"t": "How did you spend your time on the plane?", "m": "飛行機でどうやって過ごした？", "ex": "What did you do on the plane?", "cat": "交通・移動", "kind": "phrases"}, {"t": "Is it only for foreigners?", "m": "外国人限定？", "ex": "For foreigners only?", "cat": "旅行", "kind": "phrases"}, {"t": "You'll get used to it quickly.", "m": "すぐ慣れるよ", "ex": "get used to = 慣れる", "cat": "日常会話", "kind": "phrases"}, {"t": "organized", "m": "整理されている・きちんとしている・計画的で段取りがいい", "ex": "She is very organized. / I need to get organized.", "cat": "仕事・学校", "kind": "vocab"}, {"t": "juggle", "m": "複数のことを同時にうまくこなす・両立する", "ex": "I'm juggling work and studying.", "cat": "仕事・学校", "kind": "vocab"}, {"t": "I can't even put into words how grateful I am. Thank you so much for today.", "m": "言葉にできないくらいの感謝がある、本当に今日はありがとう", "ex": "put into words = 言葉にする", "cat": "感情・体調", "kind": "phrases"}, {"t": "I'm really glad I got to meet you.", "m": "あなたと会えてよかった", "ex": "", "cat": "感情・体調", "kind": "phrases"}, {"t": "I'm really glad we got to know each other.", "m": "あなたと仲良くなれてよかった", "ex": "get to know = 知り合う・仲良くなる", "cat": "感情・体調", "kind": "phrases"}, {"t": "It's okay, you can leave your wallet at home.", "m": "財布家に置いてきていいよ", "ex": "", "cat": "食事", "kind": "phrases"}, {"t": "Did you pay for it all at once?", "m": "一括で買った？", "ex": "all at once = 一括で・一度に", "cat": "買い物", "kind": "phrases"}, {"t": "How much do you want me to earn?", "m": "どのくらい稼いで欲しい？", "ex": "How much are you expecting me to make?", "cat": "仕事・学校", "kind": "phrases"}, {"t": "Do you have to work overtime?", "m": "残業はある？", "ex": "work overtime = 残業する", "cat": "仕事・学校", "kind": "phrases"}, {"t": "whenever", "m": "〜するときはいつでも", "ex": "I study English whenever I have free time. / Come whenever you want.", "cat": "日常会話", "kind": "vocab"}, {"t": "ticked off", "m": "イライラしている・ムカついている", "ex": "I'm ticked off.", "cat": "感情・体調", "kind": "vocab"}, {"t": "some of them", "m": "それらのうちのいくつか・その中の一部", "ex": "Some of them are students.", "cat": "日常会話", "kind": "phrases"}, {"t": "Do you like gambling?", "m": "賭け事好き？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "That's frustrating.", "m": "悔しい", "ex": "That sucks. = 最悪・悔しい（負けた系）", "cat": "感情・体調", "kind": "phrases"}, {"t": "It can't be helped, I lost.", "m": "仕方ない、負けたから", "ex": "It can't be helped = 仕方ない", "cat": "日常会話", "kind": "phrases"}, {"t": "Do you really need that many rooms?", "m": "そんなに部屋必要？", "ex": "that many = そんなに多くの", "cat": "日常会話", "kind": "phrases"}, {"t": "Did you come from there today?", "m": "今日そっから来たの？", "ex": "", "cat": "交通・移動", "kind": "phrases"}, {"t": "I'll get ready, so you can go in first.", "m": "準備するから先入って平気", "ex": "go in first = 先に入る", "cat": "交通・移動", "kind": "phrases"}, {"t": "It was my first time bowling in Korea.", "m": "韓国きて初めてボウリングした", "ex": "my first time ~ing = 初めて〜した", "cat": "旅行", "kind": "phrases"}, {"t": "You can go all out.", "m": "本気出していいよ", "ex": "go all out = 全力を出す", "cat": "日常会話", "kind": "phrases"}, {"t": "What a waste.", "m": "勿体無い", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "That was just luck.", "m": "まぐれだ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "I want to get a strike soon.", "m": "そろそろストライクほしい", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "It's a society that values academic background.", "m": "学歴社会", "ex": "It's all about your academic background here.", "cat": "日常会話", "kind": "phrases"}, {"t": "How much longer till you get here?", "m": "後どのくらいで着く？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "It was a great experience.", "m": "良い経験したよ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "a small profit", "m": "少しの利益", "ex": "", "cat": "仕事・学校", "kind": "phrases"}, {"t": "after excluding fixed costs", "m": "固定費を除いた後で", "ex": "fixed costs = 固定費", "cat": "仕事・学校", "kind": "phrases"}, {"t": "You treated me to samgyeopsal.", "m": "あなたがサムギョプサルをご馳走した", "ex": "treat someone to ~ = 〜を奢る／You paid for samgyeopsal.", "cat": "食事", "kind": "phrases"}, {"t": "Have you met any new guys since then?", "m": "あれから新しい男との出会いはあった？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "shouldn't", "m": "〜すべきではない", "ex": "I shouldn't compare myself to others. / I shouldn't eat too much.", "cat": "日常会話", "kind": "vocab"}, {"t": "wasn't", "m": "〜ではなかった（過去の否定）", "ex": "I wasn't tired. / I wasn't working yesterday.", "cat": "仕事・学校", "kind": "vocab"}, {"t": "I've ever been in", "m": "今までで一番〜（これまでの人生の中で）", "ex": "I am in the best state I've ever been in.", "cat": "日常会話", "kind": "phrases"}, {"t": "had just started", "m": "始めたばかりだった（過去完了）", "ex": "I had just started my company.", "cat": "仕事・学校", "kind": "phrases"}, {"t": "I wasn't making any sales yet.", "m": "まだ売上は全然なかった", "ex": "", "cat": "仕事・学校", "kind": "phrases"}, {"t": "transfer", "m": "乗り換え・乗り換える", "ex": "I need to transfer at Shinjuku. / Where do I transfer?", "cat": "交通・移動", "kind": "vocab"}, {"t": "layover", "m": "乗り継ぎ（飛行機）", "ex": "I have a layover in Dubai.", "cat": "交通・移動", "kind": "vocab"}, {"t": "connecting flight", "m": "乗り継ぎ便", "ex": "Where is the connecting flight gate?", "cat": "交通・移動", "kind": "vocab"}, {"t": "transfer time", "m": "乗り換えの時間", "ex": "I have a 2-hour transfer time.", "cat": "交通・移動", "kind": "phrases"}, {"t": "change to the ~ line", "m": "〜線に乗り換える", "ex": "Change to the Yamanote Line.", "cat": "交通・移動", "kind": "phrases"}, {"t": "habit", "m": "習慣・癖", "ex": "I have a habit of biting my nails.", "cat": "日常会話", "kind": "vocab"}, {"t": "quirk", "m": "ちょっと変わった癖", "ex": "That's one of his quirks.", "cat": "日常会話", "kind": "vocab"}, {"t": "mannerism", "m": "話し方・仕草の癖", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "How long will you be in Tokyo?", "m": "どれくらい東京に滞在するの？", "ex": "", "cat": "旅行", "kind": "phrases"}, {"t": "Until when will you be in Tokyo?", "m": "いつまで東京にいるの？", "ex": "", "cat": "旅行", "kind": "phrases"}, {"t": "When are you leaving Tokyo?", "m": "いつ東京を出るの？", "ex": "", "cat": "交通・移動", "kind": "phrases"}, {"t": "sprinkle water", "m": "水を少量パラパラ撒く", "ex": "I sprinkled water on the plants.", "cat": "日常会話", "kind": "vocab"}, {"t": "water the plants", "m": "水やり", "ex": "I watered the garden.", "cat": "日常会話", "kind": "phrases"}, {"t": "pour water", "m": "水をかける（ある程度の量）", "ex": "He poured water over the floor.", "cat": "日常会話", "kind": "vocab"}, {"t": "spill water", "m": "水をこぼす", "ex": "I spilled water on the table.", "cat": "日常会話", "kind": "vocab"}, {"t": "knock over", "m": "倒してこぼす", "ex": "I knocked over my glass of water.", "cat": "日常会話", "kind": "vocab"}, {"t": "What do you usually do on weekends?", "m": "土日は普段何してるの？", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "I'm curious how ~", "m": "〜が気になってて", "ex": "I'm curious how people from other countries spend their weekends.", "cat": "日常会話", "kind": "phrases"}, {"t": "If you could instantly become really skilled at any hobby or activity, what would you choose and why?", "m": "どんな趣味でも瞬時に達人になれるとしたら、何を選ぶ？その理由は？", "ex": "instantly = 瞬時に／skilled at ~ = 〜が上手い", "cat": "日常会話", "kind": "phrases"}, {"t": "which means ~", "m": "つまり〜ということです", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "no longer have to ~", "m": "もう〜する必要がない", "ex": "I no longer have to actively approach new people.", "cat": "日常会話", "kind": "phrases"}, {"t": "actively approach", "m": "積極的にアプローチする", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "track record", "m": "実績", "ex": "without a track record = 実績なしで", "cat": "仕事・学校", "kind": "vocab"}, {"t": "hesitant to ~", "m": "〜することに躊躇している・ためらっている", "ex": "are still a bit hesitant to hire", "cat": "仕事・学校", "kind": "phrases"}, {"t": "text alone can't express", "m": "文章だけでは表現できない", "ex": "just text alone = ただの文字だけ", "cat": "日常会話", "kind": "phrases"}, {"t": "So, about ten months ago, I started my own very small company.", "m": "約10か月前に、自分のとても小さな会社を始めました", "ex": "my own = 自分自身の", "cat": "仕事・学校", "kind": "phrases"}, {"t": "come in", "m": "登場する・役割として関わる", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "My business is basically creating videos for TikTok, and my target clients are larger companies.", "m": "私のビジネスは基本的にTikTok用の動画制作で、ターゲット顧客は大きな企業です", "ex": "basically = 基本的に／target clients = ターゲット顧客", "cat": "仕事・学校", "kind": "phrases"}, {"t": "once in a lifetime", "m": "一生に一度", "ex": "This is a once-in-a-lifetime experience.", "cat": "日常会話", "kind": "phrases"}, {"t": "superior", "m": "上・優れている（かたい表現）", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "more skilled", "m": "スキル面で上", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "more capable", "m": "総合的に能力が上", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "ahead of me", "m": "私より前に進んでる・成長段階で上", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "I hate to admit it, but he's better than me.", "m": "認めたくないけど、彼の方が上だわ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "overcome", "m": "苦難・障害・不安を乗り越える", "ex": "I overcame many difficulties. / We can overcome this challenge.", "cat": "日常会話", "kind": "vocab"}, {"t": "get through", "m": "つらい時期・状況を乗り切る", "ex": "I got through tough times. / We'll get through this together.", "cat": "日常会話", "kind": "vocab"}, {"t": "I messed up.", "m": "やっちまった・失敗した", "ex": "I totally messed up the meeting.", "cat": "仕事・学校", "kind": "phrases"}, {"t": "That's messed up.", "m": "それ酷い・ヤバすぎ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "messed up", "m": "めちゃくちゃだ", "ex": "My schedule is messed up. / Your room is messed up.", "cat": "仕事・学校", "kind": "vocab"}, {"t": "so I come in to help them convey information that just text alone can't really express.", "m": "私は彼らが文章だけでは伝えきれない情報を伝えるのを手伝っています", "ex": "convey = 伝える／help 人＋動詞の原形", "cat": "日常会話", "kind": "phrases"}, {"t": "the bare minimum", "m": "最低限", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "get by", "m": "なんとか生活する", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "back then", "m": "その頃・当時", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "pretty worried", "m": "かなり心配していた", "ex": "pretty = かなり（口語の強調）／income = 収入", "cat": "仕事・学校", "kind": "vocab"}, {"t": "disrespectful attitude", "m": "失礼な態度", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "mocking attitude", "m": "嘲笑する態度", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "contemptuous attitude", "m": "見下した態度", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "Not as much as you.", "m": "あなたほどじゃないよ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "I'm not as good as you.", "m": "あなたほど上手じゃないです", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "You're better than me.", "m": "君の方が上だよ", "ex": "", "cat": "日常会話", "kind": "phrases"}, {"t": "steal", "m": "盗む", "ex": "steal a wallet = 財布をパクる", "cat": "食事", "kind": "vocab"}, {"t": "swipe", "m": "パクる（カジュアル）", "ex": "nick はイギリスでカジュアル", "cat": "日常会話", "kind": "phrases"}, {"t": "copy", "m": "真似する", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "rip off", "m": "パクる（パクリ感強い）", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "plagiarize", "m": "学術・文章などのパクリ", "ex": "", "cat": "日常会話", "kind": "vocab"}, {"t": "I'm determined to prove myself through results.", "m": "絶対に結果で見返そうと思った", "ex": "be determined to ~ = 〜しようと決意している", "cat": "日常会話", "kind": "phrases"}, {"t": "won't", "m": "〜しない・〜するつもりがない", "ex": "He won't come. / He won't listen to me.", "cat": "日常会話", "kind": "vocab"}];
+    function norm(s){ return (s||'').trim().toLowerCase(); }
+    seed.forEach(function(e){
+      var found=null;
+      ['phrases','vocab'].forEach(function(k){
+        (store.en[k]||[]).forEach(function(it){ if(!found && norm(it.t||it.w)===norm(e.t)) found=it; });
+      });
+      if(found){
+        if(!found.m || found.m.indexOf('要確認')>=0){ found.m=e.m; found.jp=e.m; }
+        if(!found.ex && e.ex) found.ex=e.ex;
+        if(!found.cat || found.cat==='未分類') found.cat=e.cat;
+        found.r='';
+      }else{
+        store.en[e.kind].push({t:e.t,w:e.t,jp:e.m,m:e.m,r:'',cat:e.cat,pos:'',ex:e.ex,exJp:'',kind:e.kind});
+      }
+    });
+    store.seeded179=true;
+    localStorage.setItem(KEY, JSON.stringify(store));
+  }catch(err){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[] }; }
@@ -458,6 +488,14 @@ function saveStore(){
   store.learned = Array.from(learned);
   try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
 }
+/* 英語の読み方は使わないため、登録済み項目からも消去する */
+(function(){
+  let cleared = false;
+  ['phrases','vocab'].forEach(function(kind){
+    store.en[kind].forEach(function(it){ if(it.r){ it.r = ''; cleared = true; } });
+  });
+  if(cleared) saveStore();
+})();
 function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*100000).toString(36); }
 
 let lang = 'en';
@@ -630,7 +668,7 @@ function phraseForm(){
   const fields =
       catSelectHtml('pf-cat', ed?itemCat(ed):'未分類')
     + '<div class="field"><label>'+(lang==='en'?'英語フレーズ':'韓国語フレーズ')+' <span class="req">*</span></label><input id="pf-t" type="text" value="'+escapeAttr(ed?ed.t:'')+'" placeholder="'+(lang==='en'?'例：Could I see the menu, please?':'例：메뉴판 주세요.')+'"></div>'
-    + '<div class="field"><label>読み方</label><input id="pf-r" type="text" value="'+escapeAttr(ed?ed.r:'')+'" placeholder="'+(lang==='en'?'例：クッド アイ シー ザ メニュー':'例：メニュパン ジュセヨ')+'"></div>'
+    + (lang==='ko' ? '<div class="field"><label>読み方</label><input id="pf-r" type="text" value="'+escapeAttr(ed?ed.r:'')+'" placeholder="例：メニュパン ジュセヨ"></div>' : '')
     + '<div class="field"><label>意味（日本語） <span class="req">*</span></label><input id="pf-jp" type="text" value="'+escapeAttr(ed?ed.jp:'')+'" placeholder="例：メニューを見せてください"></div>'
     + '<div class="field"><label>メモ（使い方・注意点など）</label><textarea id="pf-n" placeholder="例：Could I 〜 ? は丁寧なお願い">'+escapeHtml(ed?ed.n:'')+'</textarea></div>';
   return formShell('phrases', 'フレーズを手動で追加（細かく書く場合）', fields);
@@ -640,8 +678,10 @@ function vocabForm(){
   const poss = ['名詞','動詞','形容詞','副詞','表現','その他'];
   const fields =
       catSelectHtml('vf-cat', ed?itemCat(ed):'未分類')
-    + '<div class="form-2col"><div class="field"><label>単語 <span class="req">*</span></label><input id="vf-w" type="text" value="'+escapeAttr(ed?ed.w:'')+'" placeholder="'+(lang==='en'?'例：reservation':'例：예약')+'"></div>'
-    + '<div class="field"><label>読み方</label><input id="vf-r" type="text" value="'+escapeAttr(ed?ed.r:'')+'" placeholder="'+(lang==='en'?'例：レザベーション /ˌrezərˈveɪʃn/':'例：イェヤク')+'"></div></div>'
+    + (lang==='ko'
+        ? '<div class="form-2col"><div class="field"><label>単語 <span class="req">*</span></label><input id="vf-w" type="text" value="'+escapeAttr(ed?ed.w:'')+'" placeholder="例：예약"></div>'
+          + '<div class="field"><label>読み方</label><input id="vf-r" type="text" value="'+escapeAttr(ed?ed.r:'')+'" placeholder="例：イェヤク"></div></div>'
+        : '<div class="field"><label>単語 <span class="req">*</span></label><input id="vf-w" type="text" value="'+escapeAttr(ed?ed.w:'')+'" placeholder="例：reservation"></div>')
     + '<div class="form-2col"><div class="field"><label>品詞</label><select id="vf-pos">'+poss.map(p=>'<option value="'+p+'"'+(ed&&ed.pos===p?' selected':'')+'>'+p+'</option>').join('')+'</select></div>'
     + '<div class="field"><label>意味 <span class="req">*</span></label><input id="vf-m" type="text" value="'+escapeAttr(ed?ed.m:'')+'" placeholder="例：予約"></div></div>'
     + '<div class="field"><label>例文</label><input id="vf-ex" type="text" value="'+escapeAttr(ed?ed.ex:'')+'" placeholder="'+(lang==='en'?'例：I have a reservation.':'例：예약했어요.')+'"></div>'
@@ -664,13 +704,13 @@ function submitItem(kind){
   if(kind==='phrases'){
     const t=val('pf-t'), jp=val('pf-jp');
     if(!t || !jp){ formError('フレーズ本文と意味（日本語）は必須です。'); return; }
-    const data={t:t, r:val('pf-r'), jp:jp, n:val('pf-n'), cat:val('pf-cat')||'未分類'};
+    const data={t:t, r:(lang==='en'?'':val('pf-r')), jp:jp, n:val('pf-n'), cat:val('pf-cat')||'未分類'};
     if(editing && editing.kind==='phrases'){ Object.assign(findItem('phrases', editing.id), data); }
     else { items('phrases').push(Object.assign({id:uid()}, data)); }
   } else if(kind==='vocab'){
     const w=val('vf-w'), m=val('vf-m');
     if(!w || !m){ formError('単語と意味は必須です。'); return; }
-    const data={w:w, r:val('vf-r'), pos:val('vf-pos')||'その他', m:m, ex:val('vf-ex'), exJp:val('vf-exjp'), cat:val('vf-cat')||'未分類'};
+    const data={w:w, r:(lang==='en'?'':val('vf-r')), pos:val('vf-pos')||'その他', m:m, ex:val('vf-ex'), exJp:val('vf-exjp'), cat:val('vf-cat')||'未分類'};
     if(editing && editing.kind==='vocab'){ Object.assign(findItem('vocab', editing.id), data); }
     else { items('vocab').push(Object.assign({id:uid()}, data)); }
   } else if(kind==='grammar'){
@@ -724,7 +764,7 @@ function phraseCardHtml(p){
   return '<article class="phrase"><div class="phrase-main">'
     + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pos">'+escapeHtml(itemCat(p))+'</span><span class="phrase-jp">'+escapeHtml(p.jp)+'</span></div>'
     + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
-    + (p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
+    + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
     + '<div class="item-actions" style="margin-top:8px"><button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button></div>'
     + itemActions('phrases', p.id)
@@ -775,7 +815,7 @@ function vocabCardHtml(v){
   const key = lang+'-vc-'+v.id;
   const done = learned.has(key);
   return '<article class="vocab"><div class="vocab-top"><div><div class="vocab-word">'+escapeHtml(v.w)+'</div>'
-    + (v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
+    + (lang!=='en' && v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
     + '<div class="vocab-mean">'+escapeHtml(v.m)+'</div>'
     + (v.ex?'<div class="vocab-ex"><b>'+escapeHtml(v.ex)+'</b>'+(v.exJp?'<br>'+escapeHtml(v.exJp):'')+'</div>':'')
     + '<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(v.w)+'">🔊</button>'
@@ -880,7 +920,7 @@ function renderPron(){
   if(myPhrases.length){
     html += '<div class="phrase-list">';
     myPhrases.slice(0,6).forEach(p=>{
-      html += '<article class="phrase"><div class="phrase-main"><div class="phrase-target" style="font-size:17px">'+escapeHtml(p.t)+'</div><div class="phrase-reading">'+escapeHtml(p.r)+' — '+escapeHtml(p.jp)+'</div></div><button class="icon-btn" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(p.t)+'">🔊</button></article>';
+      html += '<article class="phrase"><div class="phrase-main"><div class="phrase-target" style="font-size:17px">'+escapeHtml(p.t)+'</div>' + (lang==='en' ? '<div class="phrase-reading">'+escapeHtml(p.jp)+'</div>' : '<div class="phrase-reading">'+escapeHtml(p.r)+' — '+escapeHtml(p.jp)+'</div>') + '</div><button class="icon-btn" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(p.t)+'">🔊</button></article>';
     });
     html += '</div>';
   } else {
@@ -1114,7 +1154,7 @@ function renderQuiz(){
   if(!quizState) newQuiz();
   const qs = quizState;
   html += '<div class="quiz-box"><div style="text-align:center;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em">この単語の意味は？</div>'
-    + '<div class="quiz-q">'+escapeHtml(qs.item.w)+'</div><div class="quiz-sub">'+escapeHtml(qs.item.r||'')+' <button class="icon-btn" style="display:inline-grid;width:34px;height:34px;vertical-align:middle" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(qs.item.w)+'">🔊</button></div>'
+    + '<div class="quiz-q">'+escapeHtml(qs.item.w)+'</div><div class="quiz-sub">'+escapeHtml(lang==='en'?'':(qs.item.r||''))+' <button class="icon-btn" style="display:inline-grid;width:34px;height:34px;vertical-align:middle" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(qs.item.w)+'">🔊</button></div>'
     + '<div class="quiz-opts">';
   qs.opts.forEach(o=>{
     const correct = o===qs.item ? '1':'0';
@@ -1146,121 +1186,121 @@ render();
 /* ===== AIにおまかせ追加：内蔵辞書（よく使う言葉は意味・読み方・例文まで自動） ===== */
 /* 形式: [言葉, 意味, 読み方, カテゴリー, 品詞, 例文, 例文の訳, 種別 v=単語 p=フレーズ] */
 const LEX_EN = [
-["hello","こんにちは","ハロー","あいさつ","表現","Hello, nice to meet you.","こんにちは、はじめまして。","p"],
-["hi","やあ／こんにちは","ハイ","あいさつ","表現","Hi, how are you?","やあ、元気？","p"],
-["good morning","おはようございます","グッド モーニング","あいさつ","表現","Good morning, everyone.","みなさん、おはようございます。","p"],
-["good afternoon","こんにちは（午後）","グッド アフタヌーン","あいさつ","表現","Good afternoon, sir.","こんにちは。","p"],
-["good evening","こんばんは","グッド イーブニング","あいさつ","表現","Good evening.","こんばんは。","p"],
-["good night","おやすみなさい","グッド ナイト","あいさつ","表現","Good night, see you tomorrow.","おやすみ、また明日。","p"],
-["thank you","ありがとうございます","サンキュー","あいさつ","表現","Thank you very much.","本当にありがとうございます。","p"],
-["thanks","ありがとう","サンクス","あいさつ","表現","Thanks a lot.","どうもありがとう。","p"],
-["excuse me","すみません／失礼します","エクスキューズ ミー","あいさつ","表現","Excuse me, where is the station?","すみません、駅はどこですか？","p"],
-["sorry","ごめんなさい／すみません","ソーリー","あいさつ","表現","I'm sorry I'm late.","遅れてすみません。","p"],
-["please","お願いします／どうぞ","プリーズ","あいさつ","表現","Water, please.","お水をください。","p"],
-["yes","はい","イエス","日常会話","表現","Yes, please.","はい、お願いします。","p"],
-["no","いいえ","ノー","日常会話","表現","No, thank you.","いいえ、結構です。","p"],
-["goodbye","さようなら","グッドバイ","あいさつ","表現","Goodbye, take care.","さようなら、元気でね。","p"],
-["see you","またね／また会いましょう","シー ユー","あいさつ","表現","See you tomorrow.","また明日会いましょう。","p"],
-["how are you","元気ですか？","ハウ アー ユー","あいさつ","表現","How are you today?","今日は元気ですか？","p"],
-["i'm fine","元気です","アイム ファイン","あいさつ","表現","I'm fine, thank you.","元気です、ありがとう。","p"],
-["nice to meet you","はじめまして","ナイス トゥー ミート ユー","あいさつ","表現","Nice to meet you, too.","こちらこそ、はじめまして。","p"],
-["welcome","ようこそ","ウェルカム","あいさつ","表現","Welcome to Japan.","日本へようこそ。","p"],
-["congratulations","おめでとうございます","コングラチュレーションズ","あいさつ","表現","Congratulations on your wedding.","ご結婚おめでとうございます。","p"],
-["water","水","ウォーター","食事","名詞","Can I have some water?","お水をいただけますか？","v"],
-["coffee","コーヒー","コーフィー","食事","名詞","I drink coffee every morning.","私は毎朝コーヒーを飲みます。","v"],
-["tea","お茶／紅茶","ティー","食事","名詞","Would you like some tea?","お茶はいかがですか？","v"],
-["beer","ビール","ビア","食事","名詞","Two beers, please.","ビールを2つください。","v"],
-["rice","ご飯／米","ライス","食事","名詞","Rice is included.","ご飯が付いています。","v"],
-["bread","パン","ブレッド","食事","名詞","I had bread for breakfast.","朝食にパンを食べました。","v"],
-["menu","メニュー","メニュー","食事","名詞","Could I see the menu?","メニューを見せていただけますか？","v"],
-["restaurant","レストラン","レストラント","食事","名詞","Is there a good restaurant near here?","この近くに良いレストランはありますか？","v"],
-["breakfast","朝食","ブレックファスト","食事","名詞","Breakfast is at seven.","朝食は7時です。","v"],
-["lunch","昼食","ランチ","食事","名詞","Let's have lunch together.","一緒に昼食を食べましょう。","v"],
-["dinner","夕食","ディナー","食事","名詞","Dinner is ready.","夕食の用意ができました。","v"],
-["delicious","おいしい","デリシャス","食事","形容詞","This soup is delicious.","このスープはおいしいです。","v"],
-["spicy","辛い","スパイシー","食事","形容詞","This dish is very spicy.","この料理はとても辛いです。","v"],
-["sweet","甘い","スウィート","食事","形容詞","This cake is sweet.","このケーキは甘いです。","v"],
-["eat","食べる","イート","食事","動詞","Let's eat.","食べましょう。","v"],
-["drink","飲む","ドリンク","食事","動詞","What would you like to drink?","何を飲みますか？","v"],
-["the bill, please","お会計をお願いします","ザ ビル プリーズ","食事","表現","The bill, please.","お会計をお願いします。","p"],
-["could i see the menu, please?","メニューを見せてください","クッド アイ シー ザ メニュー プリーズ","食事","表現","Could I see the menu, please?","メニューを見せてください。","p"],
-["i have a reservation","予約しています","アイ ハヴ ア レザベーション","旅行","表現","I have a reservation under Tanaka.","田中の名前で予約しています。","p"],
-["reservation","予約","レザベーション","旅行","名詞","I made a reservation online.","ネットで予約しました。","v"],
-["hotel","ホテル","ホテル","旅行","名詞","The hotel is near the station.","ホテルは駅の近くです。","v"],
-["room","部屋","ルーム","旅行","名詞","I'd like a single room.","シングルルームをお願いします。","v"],
-["key","鍵","キー","旅行","名詞","Here is your key.","こちらが鍵です。","v"],
-["passport","パスポート","パスポート","旅行","名詞","Please show your passport.","パスポートを見せてください。","v"],
-["map","地図","マップ","旅行","名詞","Do you have a map?","地図はありますか？","v"],
-["ticket","チケット／切符","チケット","交通・移動","名詞","A ticket to Seoul, please.","ソウルまでの切符をください。","v"],
-["station","駅","ステーション","交通・移動","名詞","The station is over there.","駅はあちらです。","v"],
-["train","電車","トレイン","交通・移動","名詞","The train is late.","電車が遅れています。","v"],
-["bus","バス","バス","交通・移動","名詞","Which bus goes to the airport?","どのバスが空港へ行きますか？","v"],
-["taxi","タクシー","タクシー","交通・移動","名詞","Could you call a taxi?","タクシーを呼んでいただけますか？","v"],
-["airport","空港","エアポート","交通・移動","名詞","How do I get to the airport?","空港へはどう行きますか？","v"],
-["airplane","飛行機","エアプレイン","交通・移動","名詞","The airplane takes off at nine.","飛行機は9時に離陸します。","v"],
-["left","左","レフト","交通・移動","名詞","Turn left at the corner.","角を左に曲がってください。","v"],
-["right","右","ライト","交通・移動","名詞","Turn right here.","ここを右に曲がってください。","v"],
-["straight","まっすぐ","ストレイト","交通・移動","副詞","Go straight ahead.","まっすぐ進んでください。","v"],
-["near","近い","ニア","交通・移動","形容詞","The station is near.","駅は近いです。","v"],
-["far","遠い","ファー","交通・移動","形容詞","Is it far from here?","ここから遠いですか？","v"],
-["where is the station?","駅はどこですか？","ウェア イズ ザ ステーション","交通・移動","表現","Excuse me, where is the station?","すみません、駅はどこですか？","p"],
-["how much is it?","いくらですか？","ハウ マッチ イズ イット","買い物","表現","How much is it in total?","全部でいくらですか？","p"],
-["price","値段／価格","プライス","買い物","名詞","The price is too high.","値段が高すぎます。","v"],
-["money","お金","マネー","買い物","名詞","I need to exchange money.","両替が必要です。","v"],
-["card","カード","カード","買い物","名詞","Can I pay by card?","カードで払えますか？","v"],
-["credit card","クレジットカード","クレジット カード","買い物","名詞","Do you take credit cards?","クレジットカードは使えますか？","v"],
-["cash","現金","キャッシュ","買い物","名詞","Cash only, please.","現金のみでお願いします。","v"],
-["shop","店","ショップ","買い物","名詞","The shop closes at eight.","その店は8時に閉まります。","v"],
-["buy","買う","バイ","買い物","動詞","I want to buy a souvenir.","お土産を買いたいです。","v"],
-["cheap","安い","チープ","買い物","形容詞","This one is cheaper.","こちらの方が安いです。","v"],
-["expensive","高い","エクスペンシブ","買い物","形容詞","It's a bit expensive.","少し高いです。","v"],
-["bag","かばん／袋","バッグ","買い物","名詞","A bag, please.","袋をください。","v"],
-["souvenir","お土産","スーヴェニア","買い物","名詞","I'm looking for a souvenir.","お土産を探しています。","v"],
-["work","仕事","ワーク","仕事・学校","名詞","I have a lot of work today.","今日は仕事がたくさんあります。","v"],
-["office","事務所／オフィス","オフィス","仕事・学校","名詞","My office is in Yokohama.","私のオフィスは横浜にあります。","v"],
-["meeting","会議／打ち合わせ","ミーティング","仕事・学校","名詞","The meeting starts at ten.","会議は10時に始まります。","v"],
-["school","学校","スクール","仕事・学校","名詞","My daughter goes to school by bus.","娘はバスで学校に通っています。","v"],
-["teacher","先生","ティーチャー","仕事・学校","名詞","She is a Korean teacher.","彼女は韓国語の先生です。","v"],
-["study","勉強する","スタディ","仕事・学校","動詞","I study English every day.","私は毎日英語を勉強します。","v"],
-["question","質問","クエスチョン","仕事・学校","名詞","I have a question.","質問があります。","v"],
-["answer","答え","アンサー","仕事・学校","名詞","Do you know the answer?","答えが分かりますか？","v"],
-["today","今日","トゥデイ","日常会話","名詞","Today is a holiday.","今日は休日です。","v"],
-["tomorrow","明日","トゥモロー","日常会話","名詞","See you tomorrow.","また明日。","v"],
-["yesterday","昨日","イエスタデイ","日常会話","名詞","It rained yesterday.","昨日は雨でした。","v"],
-["now","今","ナウ","日常会話","副詞","I'm busy now.","今は忙しいです。","v"],
-["later","後で","レイター","日常会話","副詞","See you later.","また後でね。","v"],
-["time","時間／時刻","タイム","日常会話","名詞","What time is it?","何時ですか？","v"],
-["friend","友達","フレンド","日常会話","名詞","He is my best friend.","彼は私の親友です。","v"],
-["family","家族","ファミリー","日常会話","名詞","I love my family.","私は家族が大好きです。","v"],
-["weather","天気","ウェザー","日常会話","名詞","How is the weather today?","今日の天気はどうですか？","v"],
-["rain","雨","レイン","日常会話","名詞","It looks like rain.","雨が降りそうです。","v"],
-["happy","うれしい／幸せな","ハッピー","感情・体調","形容詞","I'm very happy today.","今日はとてもうれしいです。","v"],
-["sad","悲しい","サッド","感情・体調","形容詞","She looks sad.","彼女は悲しそうに見えます。","v"],
-["tired","疲れた","タイアド","感情・体調","形容詞","I'm a little tired.","少し疲れました。","v"],
-["busy","忙しい","ビジー","感情・体調","形容詞","I'm busy this week.","今週は忙しいです。","v"],
-["sick","具合が悪い／病気の","シック","感情・体調","形容詞","I feel sick today.","今日は具合が悪いです。","v"],
-["pain","痛み","ペイン","感情・体調","名詞","I have a pain in my back.","背中が痛いです。","v"],
-["hospital","病院","ホスピタル","感情・体調","名詞","Please take me to a hospital.","病院へ連れて行ってください。","v"],
-["pharmacy","薬局","ファーマシー","感情・体調","名詞","Is there a pharmacy nearby?","近くに薬局はありますか？","v"],
-["help","助ける／助け","ヘルプ","日常会話","名詞","I need help.","助けが必要です。","v"],
-["help me, please","助けてください","ヘルプ ミー プリーズ","日常会話","表現","Help me, please!","助けてください！","p"],
-["i don't understand","分かりません","アイ ドント アンダースタンド","日常会話","表現","Sorry, I don't understand.","すみません、分かりません。","p"],
-["please speak slowly","ゆっくり話してください","プリーズ スピーク スロウリー","日常会話","表現","Please speak slowly.","ゆっくり話してください。","p"],
-["one more time, please","もう一度お願いします","ワン モア タイム プリーズ","日常会話","表現","One more time, please.","もう一度お願いします。","p"],
-["wait a moment","少し待ってください","ウェイト ア モーメント","日常会話","表現","Wait a moment, please.","少しお待ちください。","p"],
-["let's go","行きましょう","レッツ ゴー","日常会話","表現","Let's go to the park.","公園に行きましょう。","p"],
-["come","来る","カム","日常会話","動詞","Please come here.","こちらへ来てください。","v"],
-["go","行く","ゴー","日常会話","動詞","I go to work by train.","私は電車で仕事に行きます。","v"],
-["see","見る","シー","日常会話","動詞","I can see the sea.","海が見えます。","v"],
-["speak","話す","スピーク","日常会話","動詞","Do you speak Japanese?","日本語を話せますか？","v"],
-["know","知っている／分かる","ノウ","日常会話","動詞","I don't know.","分かりません／知りません。","v"],
-["want","欲しい／〜したい","ウォント","日常会話","動詞","I want some water.","お水が欲しいです。","v"],
-["like","好き／気に入る","ライク","日常会話","動詞","I like this city.","私はこの街が好きです。","v"],
-["love","大好き／愛する","ラブ","感情・体調","動詞","I love music.","私は音楽が大好きです。","v"],
-["big","大きい","ビッグ","日常会話","形容詞","This room is big.","この部屋は大きいです。","v"],
-["small","小さい","スモール","日常会話","形容詞","A small coffee, please.","小さいコーヒーをください。","v"],
-["good","良い","グッド","日常会話","形容詞","This is a good idea.","それは良い考えです。","v"],
-["new","新しい","ニュー","日常会話","形容詞","I bought a new phone.","新しいスマホを買いました。","v"]
+["hello","こんにちは","","あいさつ","表現","Hello, nice to meet you.","こんにちは、はじめまして。","p"],
+["hi","やあ／こんにちは","","あいさつ","表現","Hi, how are you?","やあ、元気？","p"],
+["good morning","おはようございます","","あいさつ","表現","Good morning, everyone.","みなさん、おはようございます。","p"],
+["good afternoon","こんにちは（午後）","","あいさつ","表現","Good afternoon, sir.","こんにちは。","p"],
+["good evening","こんばんは","","あいさつ","表現","Good evening.","こんばんは。","p"],
+["good night","おやすみなさい","","あいさつ","表現","Good night, see you tomorrow.","おやすみ、また明日。","p"],
+["thank you","ありがとうございます","","あいさつ","表現","Thank you very much.","本当にありがとうございます。","p"],
+["thanks","ありがとう","","あいさつ","表現","Thanks a lot.","どうもありがとう。","p"],
+["excuse me","すみません／失礼します","","あいさつ","表現","Excuse me, where is the station?","すみません、駅はどこですか？","p"],
+["sorry","ごめんなさい／すみません","","あいさつ","表現","I'm sorry I'm late.","遅れてすみません。","p"],
+["please","お願いします／どうぞ","","あいさつ","表現","Water, please.","お水をください。","p"],
+["yes","はい","","日常会話","表現","Yes, please.","はい、お願いします。","p"],
+["no","いいえ","","日常会話","表現","No, thank you.","いいえ、結構です。","p"],
+["goodbye","さようなら","","あいさつ","表現","Goodbye, take care.","さようなら、元気でね。","p"],
+["see you","またね／また会いましょう","","あいさつ","表現","See you tomorrow.","また明日会いましょう。","p"],
+["how are you","元気ですか？","","あいさつ","表現","How are you today?","今日は元気ですか？","p"],
+["i'm fine","元気です","","あいさつ","表現","I'm fine, thank you.","元気です、ありがとう。","p"],
+["nice to meet you","はじめまして","","あいさつ","表現","Nice to meet you, too.","こちらこそ、はじめまして。","p"],
+["welcome","ようこそ","","あいさつ","表現","Welcome to Japan.","日本へようこそ。","p"],
+["congratulations","おめでとうございます","","あいさつ","表現","Congratulations on your wedding.","ご結婚おめでとうございます。","p"],
+["water","水","","食事","名詞","Can I have some water?","お水をいただけますか？","v"],
+["coffee","コーヒー","","食事","名詞","I drink coffee every morning.","私は毎朝コーヒーを飲みます。","v"],
+["tea","お茶／紅茶","","食事","名詞","Would you like some tea?","お茶はいかがですか？","v"],
+["beer","ビール","","食事","名詞","Two beers, please.","ビールを2つください。","v"],
+["rice","ご飯／米","","食事","名詞","Rice is included.","ご飯が付いています。","v"],
+["bread","パン","","食事","名詞","I had bread for breakfast.","朝食にパンを食べました。","v"],
+["menu","メニュー","","食事","名詞","Could I see the menu?","メニューを見せていただけますか？","v"],
+["restaurant","レストラン","","食事","名詞","Is there a good restaurant near here?","この近くに良いレストランはありますか？","v"],
+["breakfast","朝食","","食事","名詞","Breakfast is at seven.","朝食は7時です。","v"],
+["lunch","昼食","","食事","名詞","Let's have lunch together.","一緒に昼食を食べましょう。","v"],
+["dinner","夕食","","食事","名詞","Dinner is ready.","夕食の用意ができました。","v"],
+["delicious","おいしい","","食事","形容詞","This soup is delicious.","このスープはおいしいです。","v"],
+["spicy","辛い","","食事","形容詞","This dish is very spicy.","この料理はとても辛いです。","v"],
+["sweet","甘い","","食事","形容詞","This cake is sweet.","このケーキは甘いです。","v"],
+["eat","食べる","","食事","動詞","Let's eat.","食べましょう。","v"],
+["drink","飲む","","食事","動詞","What would you like to drink?","何を飲みますか？","v"],
+["the bill, please","お会計をお願いします","","食事","表現","The bill, please.","お会計をお願いします。","p"],
+["could i see the menu, please?","メニューを見せてください","","食事","表現","Could I see the menu, please?","メニューを見せてください。","p"],
+["i have a reservation","予約しています","","旅行","表現","I have a reservation under Tanaka.","田中の名前で予約しています。","p"],
+["reservation","予約","","旅行","名詞","I made a reservation online.","ネットで予約しました。","v"],
+["hotel","ホテル","","旅行","名詞","The hotel is near the station.","ホテルは駅の近くです。","v"],
+["room","部屋","","旅行","名詞","I'd like a single room.","シングルルームをお願いします。","v"],
+["key","鍵","","旅行","名詞","Here is your key.","こちらが鍵です。","v"],
+["passport","パスポート","","旅行","名詞","Please show your passport.","パスポートを見せてください。","v"],
+["map","地図","","旅行","名詞","Do you have a map?","地図はありますか？","v"],
+["ticket","チケット／切符","","交通・移動","名詞","A ticket to Seoul, please.","ソウルまでの切符をください。","v"],
+["station","駅","","交通・移動","名詞","The station is over there.","駅はあちらです。","v"],
+["train","電車","","交通・移動","名詞","The train is late.","電車が遅れています。","v"],
+["bus","バス","","交通・移動","名詞","Which bus goes to the airport?","どのバスが空港へ行きますか？","v"],
+["taxi","タクシー","","交通・移動","名詞","Could you call a taxi?","タクシーを呼んでいただけますか？","v"],
+["airport","空港","","交通・移動","名詞","How do I get to the airport?","空港へはどう行きますか？","v"],
+["airplane","飛行機","","交通・移動","名詞","The airplane takes off at nine.","飛行機は9時に離陸します。","v"],
+["left","左","","交通・移動","名詞","Turn left at the corner.","角を左に曲がってください。","v"],
+["right","右","","交通・移動","名詞","Turn right here.","ここを右に曲がってください。","v"],
+["straight","まっすぐ","","交通・移動","副詞","Go straight ahead.","まっすぐ進んでください。","v"],
+["near","近い","","交通・移動","形容詞","The station is near.","駅は近いです。","v"],
+["far","遠い","","交通・移動","形容詞","Is it far from here?","ここから遠いですか？","v"],
+["where is the station?","駅はどこですか？","","交通・移動","表現","Excuse me, where is the station?","すみません、駅はどこですか？","p"],
+["how much is it?","いくらですか？","","買い物","表現","How much is it in total?","全部でいくらですか？","p"],
+["price","値段／価格","","買い物","名詞","The price is too high.","値段が高すぎます。","v"],
+["money","お金","","買い物","名詞","I need to exchange money.","両替が必要です。","v"],
+["card","カード","","買い物","名詞","Can I pay by card?","カードで払えますか？","v"],
+["credit card","クレジットカード","","買い物","名詞","Do you take credit cards?","クレジットカードは使えますか？","v"],
+["cash","現金","","買い物","名詞","Cash only, please.","現金のみでお願いします。","v"],
+["shop","店","","買い物","名詞","The shop closes at eight.","その店は8時に閉まります。","v"],
+["buy","買う","","買い物","動詞","I want to buy a souvenir.","お土産を買いたいです。","v"],
+["cheap","安い","","買い物","形容詞","This one is cheaper.","こちらの方が安いです。","v"],
+["expensive","高い","","買い物","形容詞","It's a bit expensive.","少し高いです。","v"],
+["bag","かばん／袋","","買い物","名詞","A bag, please.","袋をください。","v"],
+["souvenir","お土産","","買い物","名詞","I'm looking for a souvenir.","お土産を探しています。","v"],
+["work","仕事","","仕事・学校","名詞","I have a lot of work today.","今日は仕事がたくさんあります。","v"],
+["office","事務所／オフィス","","仕事・学校","名詞","My office is in Yokohama.","私のオフィスは横浜にあります。","v"],
+["meeting","会議／打ち合わせ","","仕事・学校","名詞","The meeting starts at ten.","会議は10時に始まります。","v"],
+["school","学校","","仕事・学校","名詞","My daughter goes to school by bus.","娘はバスで学校に通っています。","v"],
+["teacher","先生","","仕事・学校","名詞","She is a Korean teacher.","彼女は韓国語の先生です。","v"],
+["study","勉強する","","仕事・学校","動詞","I study English every day.","私は毎日英語を勉強します。","v"],
+["question","質問","","仕事・学校","名詞","I have a question.","質問があります。","v"],
+["answer","答え","","仕事・学校","名詞","Do you know the answer?","答えが分かりますか？","v"],
+["today","今日","","日常会話","名詞","Today is a holiday.","今日は休日です。","v"],
+["tomorrow","明日","","日常会話","名詞","See you tomorrow.","また明日。","v"],
+["yesterday","昨日","","日常会話","名詞","It rained yesterday.","昨日は雨でした。","v"],
+["now","今","","日常会話","副詞","I'm busy now.","今は忙しいです。","v"],
+["later","後で","","日常会話","副詞","See you later.","また後でね。","v"],
+["time","時間／時刻","","日常会話","名詞","What time is it?","何時ですか？","v"],
+["friend","友達","","日常会話","名詞","He is my best friend.","彼は私の親友です。","v"],
+["family","家族","","日常会話","名詞","I love my family.","私は家族が大好きです。","v"],
+["weather","天気","","日常会話","名詞","How is the weather today?","今日の天気はどうですか？","v"],
+["rain","雨","","日常会話","名詞","It looks like rain.","雨が降りそうです。","v"],
+["happy","うれしい／幸せな","","感情・体調","形容詞","I'm very happy today.","今日はとてもうれしいです。","v"],
+["sad","悲しい","","感情・体調","形容詞","She looks sad.","彼女は悲しそうに見えます。","v"],
+["tired","疲れた","","感情・体調","形容詞","I'm a little tired.","少し疲れました。","v"],
+["busy","忙しい","","感情・体調","形容詞","I'm busy this week.","今週は忙しいです。","v"],
+["sick","具合が悪い／病気の","","感情・体調","形容詞","I feel sick today.","今日は具合が悪いです。","v"],
+["pain","痛み","","感情・体調","名詞","I have a pain in my back.","背中が痛いです。","v"],
+["hospital","病院","","感情・体調","名詞","Please take me to a hospital.","病院へ連れて行ってください。","v"],
+["pharmacy","薬局","","感情・体調","名詞","Is there a pharmacy nearby?","近くに薬局はありますか？","v"],
+["help","助ける／助け","","日常会話","名詞","I need help.","助けが必要です。","v"],
+["help me, please","助けてください","","日常会話","表現","Help me, please!","助けてください！","p"],
+["i don't understand","分かりません","","日常会話","表現","Sorry, I don't understand.","すみません、分かりません。","p"],
+["please speak slowly","ゆっくり話してください","","日常会話","表現","Please speak slowly.","ゆっくり話してください。","p"],
+["one more time, please","もう一度お願いします","","日常会話","表現","One more time, please.","もう一度お願いします。","p"],
+["wait a moment","少し待ってください","","日常会話","表現","Wait a moment, please.","少しお待ちください。","p"],
+["let's go","行きましょう","","日常会話","表現","Let's go to the park.","公園に行きましょう。","p"],
+["come","来る","","日常会話","動詞","Please come here.","こちらへ来てください。","v"],
+["go","行く","","日常会話","動詞","I go to work by train.","私は電車で仕事に行きます。","v"],
+["see","見る","","日常会話","動詞","I can see the sea.","海が見えます。","v"],
+["speak","話す","","日常会話","動詞","Do you speak Japanese?","日本語を話せますか？","v"],
+["know","知っている／分かる","","日常会話","動詞","I don't know.","分かりません／知りません。","v"],
+["want","欲しい／〜したい","","日常会話","動詞","I want some water.","お水が欲しいです。","v"],
+["like","好き／気に入る","","日常会話","動詞","I like this city.","私はこの街が好きです。","v"],
+["love","大好き／愛する","","感情・体調","動詞","I love music.","私は音楽が大好きです。","v"],
+["big","大きい","","日常会話","形容詞","This room is big.","この部屋は大きいです。","v"],
+["small","小さい","","日常会話","形容詞","A small coffee, please.","小さいコーヒーをください。","v"],
+["good","良い","","日常会話","形容詞","This is a good idea.","それは良い考えです。","v"],
+["new","新しい","","日常会話","形容詞","I bought a new phone.","新しいスマホを買いました。","v"]
 ];
 const LEX_KO = [
 ["안녕하세요","こんにちは","アンニョンハセヨ","あいさつ","表現","안녕하세요, 처음 뵙겠습니다.","こんにちは、はじめまして。","p"],
@@ -1362,12 +1402,12 @@ const LEX_KO = [
 ["서울","ソウル","ソウル","旅行","名詞","서울은 한국의 수도예요.","ソウルは韓国の首都です。","v"],
 ["일본","日本","イルボン","旅行","名詞","일본에서 왔어요.","日本から来ました。","v"]
 ];
-function lexMap(list){
+function lexMap(list, code){
   const m = {};
-  list.forEach(a=>{ m[a[0].toLowerCase()] = {t:a[0], w:a[0], jp:a[1], m:a[1], r:a[2], cat:a[3], pos:a[4], ex:a[5], exJp:a[6], kind:(a[7]==='p'?'phrases':'vocab')}; });
+  list.forEach(a=>{ m[a[0].toLowerCase()] = {t:a[0], w:a[0], jp:a[1], m:a[1], r:(code==='en'?'':a[2]), cat:a[3], pos:a[4], ex:a[5], exJp:a[6], kind:(a[7]==='p'?'phrases':'vocab')}; });
   return m;
 }
-const LEX = { en: lexMap(LEX_EN), ko: lexMap(LEX_KO) };
+const LEX = { en: lexMap(LEX_EN, 'en'), ko: lexMap(LEX_KO, 'ko') };
 const LEX_REV = { en:{}, ko:{} };
 Object.keys(LEX).forEach(l=>{
   Object.keys(LEX[l]).forEach(k=>{
@@ -1410,30 +1450,6 @@ function hangulToRomaji(text){
     else { out += ch; }
   }
   return out;
-}
-function enToKana(text){
-  let s = ' '+text.toLowerCase().replace(/[^a-z' ]/g,'')+' ';
-  const dig = [['tion','ション'],['sion','ジョン'],['ture','チャー'],['sh','シュ'],['ch','チ'],['th','ス'],['ph','フ'],['wh','ホワ'],['ck','ック'],['ng','ング'],['qu','ク'],['ee','イー'],['ea','イー'],['oo','ウー'],['ou','アウ'],['ow','アウ'],['ai','エイ'],['ay','エイ'],['er ','アー '],['or ','アー '],['ar ','アー ']];
-  dig.forEach(d=>{ s = s.split(d[0]).join('\u0001'+d[1]+'\u0002'); });
-  const cons = {b:'ブ',c:'ク',d:'ド',f:'フ',g:'グ',h:'フ',j:'ジュ',k:'ク',l:'ル',m:'ム',n:'ヌ',p:'プ',r:'ル',s:'ス',t:'ト',v:'ブ',w:'ウ',x:'クス',y:'イ',z:'ズ'};
-  const vow = {a:'ア',e:'エ',i:'イ',o:'オ',u:'ア'};
-  let out='', i=0;
-  const chars = s.split('');
-  while(i<chars.length){
-    const c = chars[i];
-    if(c==='\u0001'){ let buf=''; i++; while(i<chars.length && chars[i]!=='\u0002'){ buf+=chars[i]; i++; } i++; out+=buf; continue; }
-    if(c===' '){ if(out && !/ $/.test(out)) out+=' '; i++; continue; }
-    if(cons[c] && vow[chars[i+1]]){
-      const pair = c+chars[i+1];
-      const special = {ba:'バ',bi:'ビ',bu:'ブ',be:'ベ',bo:'ボ',ka:'カ',ki:'キ',ku:'ク',ke:'ケ',ko:'コ',ca:'カ',ci:'シ',cu:'カ',ce:'セ',co:'コ',da:'ダ',di:'ディ',du:'ドゥ',de:'デ',do:'ド',fa:'ファ',fi:'フィ',fu:'フ',fe:'フェ',fo:'フォ',ga:'ガ',gi:'ギ',gu:'グ',ge:'ゲ',go:'ゴ',ha:'ハ',hi:'ヒ',hu:'フ',he:'ヘ',ho:'ホ',ja:'ジャ',ji:'ジ',ju:'ジュ',je:'ジェ',jo:'ジョ',la:'ラ',li:'リ',lu:'ル',le:'レ',lo:'ロ',ma:'マ',mi:'ミ',mu:'ム',me:'メ',mo:'モ',na:'ナ',ni:'ニ',nu:'ヌ',ne:'ネ',no:'ノ',pa:'パ',pi:'ピ',pu:'プ',pe:'ペ',po:'ポ',ra:'ラ',ri:'リ',ru:'ル',re:'レ',ro:'ロ',sa:'サ',si:'シ',su:'ス',se:'セ',so:'ソ',ta:'タ',ti:'ティ',tu:'トゥ',te:'テ',to:'ト',va:'バ',vi:'ビ',vu:'ブ',ve:'ベ',vo:'ボ',wa:'ワ',wi:'ウィ',wu:'ウ',we:'ウェ',wo:'ウォ',ya:'ヤ',yi:'イ',yu:'ユ',ye:'イェ',yo:'ヨ',za:'ザ',zi:'ジ',zu:'ズ',ze:'ゼ',zo:'ゾ'};
-      out += special[pair] || (cons[c]+vow[chars[i+1]]);
-      i += 2; continue;
-    }
-    if(vow[c]){ out += vow[c]; i++; continue; }
-    if(cons[c]){ out += cons[c]; i++; continue; }
-    i++;
-  }
-  return out.replace(/\s+/g,' ').trim();
 }
 function inferPosEn(w){
   const s = w.toLowerCase();
@@ -1491,7 +1507,7 @@ function smartClassify(rawInput){
   } else {
     if(/[?.!]/.test(raw) || words.length>=3 || /(please|thank|sorry|excuse|hello|good |let's|i |you |could |would |can |do you|how |what |where |when )/.test(key)) kind='phrases';
   }
-  const reading = isKo ? hangulToRomaji(raw) : enToKana(raw);
+  const reading = isKo ? hangulToRomaji(raw) : '';
   const cat = inferCategory(raw, givenMeaning) || (kind==='phrases' ? '日常会話' : 'その他');
   const jp = givenMeaning || '意味を確認して編集';
   const pos = kind==='vocab' ? (isKo ? inferPosKo(raw) : inferPosEn(raw)) : '表現';
@@ -1515,9 +1531,10 @@ function smartAddOne(raw, pasted){
     return { status:'unknownJp', input: raw, note:'日本語の「'+res.unknownJp+'」は内蔵辞書に無く、'+(lang==='en'?'英語':'韓国語')+'に変換できませんでした。外国語の言葉そのものを入れてください。' };
   }
   const e = Object.assign({}, res.entry);
-  const hasPasted = !!(pasted && (pasted.meaning || pasted.reading || pasted.example));
+  const hasPasted = !!(pasted && (pasted.meaning || (lang!=='en' && pasted.reading) || pasted.example));
   if(pasted && pasted.meaning){ e.jp = pasted.meaning; e.m = pasted.meaning; }
-  if(pasted && pasted.reading){ e.r = pasted.reading; }
+  if(pasted && pasted.reading && lang!=='en'){ e.r = pasted.reading; }
+  if(lang==='en') e.r = '';
   if(pasted && pasted.example){ e.ex = pasted.example; e.exJp = ''; }
   const meaningKnown = res.meaningKnown || !!(pasted && pasted.meaning);
   const readingAuto = !!res.readingAuto && !(pasted && pasted.reading);
@@ -1538,7 +1555,7 @@ function smartAddOne(raw, pasted){
         if(existing.kind==='phrases') existing.item.jp = pasted.meaning;
         else existing.item.m = pasted.meaning;
       }
-      if(pasted.reading) existing.item.r = pasted.reading;
+      if(pasted.reading && lang!=='en') existing.item.r = pasted.reading;
       if(pasted.example){
         if(existing.kind==='vocab'){ existing.item.ex = pasted.example; existing.item.exJp = ''; }
         else if(!existing.item.n) existing.item.n = pasted.example;
@@ -1546,7 +1563,7 @@ function smartAddOne(raw, pasted){
       }
       e.jp = existing.kind==='phrases' ? existing.item.jp : existing.item.m;
       e.m = e.jp;
-      e.r = existing.item.r || '';
+      e.r = lang==='en' ? '' : (existing.item.r || '');
       e.cat = existing.item.cat || e.cat;
       if(existing.kind==='vocab'){ e.pos = existing.item.pos || e.pos; e.ex = existing.item.ex || ''; }
       else if(pasted.example){ e.ex = pasted.example; }
@@ -1591,7 +1608,7 @@ function renderSmartResults(results, batch){
       + '<span>保存先：'+(r.kind==='phrases'?'フレーズ':'単語')+'</span>'
       + '<span>カテゴリー：'+escapeHtml(e.cat||'その他')+'</span>'
       + (r.kind==='vocab'?'<span>品詞：'+escapeHtml(e.pos||'名詞')+'</span>':'')
-      + '<span>読み方：'+escapeHtml(e.r||'音声で確認')+(r.readingAuto?'（自動生成）':'')+'</span>'
+      + (lang==='en' ? '' : '<span>読み方：'+escapeHtml(e.r||'音声で確認')+(r.readingAuto?'（自動生成）':'')+'</span>')
       + (e.ex?'<span>例文：'+(r.exampleFromPaste?'貼り付け内容':'自動生成')+'</span>':'')
       + (r.fromJp?'<span>日本語「'+escapeHtml(r.fromJp)+'」から変換</span>':'')
       + (r.meaningFromPaste?'<span>意味：貼り付け内容</span>':(r.meaningKnown?'<span>意味：辞書から自動入力</span>':'<span class="warn">意味：要確認 — 編集で直せます</span>'))
@@ -1642,15 +1659,15 @@ function smartAddBulk(){
   const lines = ta ? ta.value.split('\n').map(s=>s.trim()).filter(Boolean) : [];
   if(!lines.length) return;
   if(ta) ta.value = '';
-  /* 各行「英語 | 意味 | 読み方 | 例文」形式（区切りは | または ｜、意味以降は省略可） */
+  /* 各行の形式は英語「英語 | 意味 | 例文」、韓国語「韓国語 | 意味 | 読み方 | 例文」（区切りは | または ｜、意味以降は省略可） */
   const parsed = lines.map(function(line){
     if(line.indexOf('|')<0 && line.indexOf('｜')<0) return line;
     const parts = line.split(/[|｜]/).map(s=>s.trim());
     if(!parts[0]) return null;
     return { text: parts[0], pasted: {
       meaning: parts[1]||'',
-      reading: parts[2]||'',
-      example: parts.slice(3).join(' | ').trim()
+      reading: lang==='en' ? '' : (parts[2]||''),
+      example: (lang==='en' ? parts.slice(2) : parts.slice(3)).join(' | ').trim()
     } };
   }).filter(Boolean);
   if(!parsed.length) return;
@@ -1728,8 +1745,8 @@ function importItems(data){
       const catRaw = importStr(item.category) || importStr(item.cat);
       const cat = (CATEGORIES.indexOf(catRaw)>=0 && catRaw!=='未分類') ? catRaw
         : ((lexHit && lexHit.cat) || inferCategory(text, meaning) || (kind==='phrases' ? '日常会話' : 'その他'));
-      const reading = importStr(item.reading) || importStr(item.r) || (lexHit && lexHit.r)
-        || (code==='ko' ? hangulToRomaji(text) : enToKana(text));
+      const reading = code==='en' ? ''
+        : (importStr(item.reading) || importStr(item.r) || (lexHit && lexHit.r) || hangulToRomaji(text));
       const example = importStr(item.example) || importStr(item.ex);
       const exampleJp = importStr(item.exampleJp) || importStr(item.exJp) || importStr(item.exampleMeaning);
       const id = uid()+'-'+(++seq);
