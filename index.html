@@ -648,6 +648,18 @@ function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1000
   }); });
   if(fixed) saveStore();
 })();
+/* どの項目にも紐づかない「覚えた」・復習記録（id付与前の残り）を掃除する */
+(function(){
+  const valid=new Set();
+  ['en','ko'].forEach(function(l){
+    store[l].phrases.forEach(function(it){ valid.add(l+'-ph-'+it.id); });
+    store[l].vocab.forEach(function(it){ valid.add(l+'-vc-'+it.id); });
+  });
+  let changed=false;
+  Array.from(learned).forEach(function(k){ if(!valid.has(k)){ learned.delete(k); changed=true; } });
+  Object.keys(store.srs).forEach(function(k){ if(!valid.has(k)){ delete store.srs[k]; changed=true; } });
+  if(changed) saveStore();
+})();
 
 let lang = 'en';
 let tab = 'phrases';
