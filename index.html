@@ -349,7 +349,7 @@
       <input id="import-file" class="import-file" type="file" onchange="importJsonFile(this)">
     </div>
     <div class="smart-bulk hidden" id="smart-bulk">
-      <textarea id="smart-bulk-text" placeholder="1行に1つずつ"></textarea>
+      <textarea id="smart-bulk-text" placeholder="1行に1つずつ（例：dialect | 方言 | ダイアレクト | Kansai dialect）"></textarea>
       <div class="smart-actions">
         <button class="smart-view" onclick="smartAddBulk()">まとめて追加</button>
         <button class="smart-undo" onclick="toggleSmartBulk()">閉じる</button>
@@ -1504,46 +1504,97 @@ function smartClassify(rawInput){
   return { kind: kind, entry: entry, meaningKnown: !!givenMeaning, readingAuto: true };
 }
 let lastSmartBatch = null;
-function smartAddOne(raw){
+function meaningNeedsFix(meaning){
+  const m = String(meaning==null?'':meaning).trim();
+  return !m || m==='要確認' || m==='意味を確認して編集' || m.indexOf('要確認')>=0;
+}
+function smartAddOne(raw, pasted){
   const res = smartClassify(raw);
   if(!res) return { status:'empty' };
   if(res.unknownJp){
     return { status:'unknownJp', input: raw, note:'日本語の「'+res.unknownJp+'」は内蔵辞書に無く、'+(lang==='en'?'英語':'韓国語')+'に変換できませんでした。外国語の言葉そのものを入れてください。' };
   }
-  const e = res.entry;
+  const e = Object.assign({}, res.entry);
+  const hasPasted = !!(pasted && (pasted.meaning || pasted.reading || pasted.example));
+  if(pasted && pasted.meaning){ e.jp = pasted.meaning; e.m = pasted.meaning; }
+  if(pasted && pasted.reading){ e.r = pasted.reading; }
+  if(pasted && pasted.example){ e.ex = pasted.example; e.exJp = ''; }
+  const meaningKnown = res.meaningKnown || !!(pasted && pasted.meaning);
+  const readingAuto = !!res.readingAuto && !(pasted && pasted.reading);
   const targetText = res.kind==='phrases' ? e.t : e.w;
-  const dupList = items(res.kind);
   const norm = s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
-  if(dupList.some(x=> norm(res.kind==='phrases'?x.t:x.w) === norm(targetText))){
-    return { status:'dup', input: raw, kind: res.kind, target: targetText };
+  /* 登録済みはフレーズ・単語の両方から探す（分類が前回と違っても見つけるため） */
+  let existing = null;
+  [res.kind, res.kind==='phrases' ? 'vocab' : 'phrases'].forEach(function(kind){
+    if(existing) return;
+    const found = items(kind).find(x=> norm(kind==='phrases'?x.t:x.w) === norm(targetText));
+    if(found) existing = { kind:kind, item:found };
+  });
+  if(existing){
+    const existingMeaning = existing.kind==='phrases' ? existing.item.jp : existing.item.m;
+    if(hasPasted && meaningNeedsFix(existingMeaning)){
+      const prev = Object.assign({}, existing.item);
+      if(pasted.meaning){
+        if(existing.kind==='phrases') existing.item.jp = pasted.meaning;
+        else existing.item.m = pasted.meaning;
+      }
+      if(pasted.reading) existing.item.r = pasted.reading;
+      if(pasted.example){
+        if(existing.kind==='vocab'){ existing.item.ex = pasted.example; existing.item.exJp = ''; }
+        else if(!existing.item.n) existing.item.n = pasted.example;
+        else if(existing.item.n.indexOf(pasted.example)<0) existing.item.n = existing.item.n+'\n'+pasted.example;
+      }
+      e.jp = existing.kind==='phrases' ? existing.item.jp : existing.item.m;
+      e.m = e.jp;
+      e.r = existing.item.r || '';
+      e.cat = existing.item.cat || e.cat;
+      if(existing.kind==='vocab'){ e.pos = existing.item.pos || e.pos; e.ex = existing.item.ex || ''; }
+      else if(pasted.example){ e.ex = pasted.example; }
+      return { status:'updated', id:existing.item.id, kind:existing.kind, entry:e, prev:prev,
+        meaningKnown: !meaningNeedsFix(e.jp), meaningFromPaste: !!pasted.meaning,
+        readingAuto: readingAuto, exampleFromPaste: !!pasted.example, fromJp:res.fromJp||'' };
+    }
+    return { status:'dup', input: raw, kind: existing.kind, target: targetText };
   }
   const id = uid();
   if(res.kind==='phrases'){
-    items('phrases').push({ id:id, t:e.t, r:e.r||'', jp:e.jp, n: res.fromJp ? '日本語「'+res.fromJp+'」から自動変換' : '', cat:e.cat||'日常会話' });
+    const notes = [];
+    if(res.fromJp) notes.push('日本語「'+res.fromJp+'」から自動変換');
+    if(pasted && pasted.example) notes.push(pasted.example);
+    items('phrases').push({ id:id, t:e.t, r:e.r||'', jp:e.jp, n: notes.join('\n'), cat:e.cat||'日常会話' });
   } else {
     items('vocab').push({ id:id, w:e.w, r:e.r||'', pos:e.pos||'名詞', m:e.m||e.jp, ex:e.ex||'', exJp:e.exJp||'', cat:e.cat||'その他' });
   }
-  return { status:'added', id:id, kind:res.kind, entry:e, meaningKnown:res.meaningKnown, readingAuto:!!res.readingAuto, fromJp:res.fromJp||'' };
+  return { status:'added', id:id, kind:res.kind, entry:e, meaningKnown:meaningKnown,
+    meaningFromPaste: !!(pasted && pasted.meaning), readingAuto:readingAuto,
+    exampleFromPaste: !!(pasted && pasted.example), fromJp:res.fromJp||'' };
 }
 function renderSmartResults(results, batch){
   const box = document.getElementById('smart-result');
   if(!box) return;
   const added = results.filter(r=>r.status==='added');
-  const others = results.filter(r=>r.status!=='added');
+  const updated = results.filter(r=>r.status==='updated');
+  const done = results.filter(r=>r.status==='added' || r.status==='updated');
+  const others = results.filter(r=>r.status!=='added' && r.status!=='updated');
   if(!results.length){ box.classList.add('hidden'); box.innerHTML=''; return; }
-  let h = '<h4>AIの判断結果（'+added.length+'件を追加'+(others.length?'、'+others.length+'件は追加なし':'')+'）</h4>';
-  added.forEach(r=>{
+  const summaryParts = [];
+  if(added.length) summaryParts.push(added.length+'件を追加');
+  if(updated.length) summaryParts.push(updated.length+'件を更新');
+  if(others.length) summaryParts.push(others.length+'件は追加なし');
+  let h = '<h4>AIの判断結果（'+summaryParts.join('、')+'）</h4>';
+  done.forEach(r=>{
     const e = r.entry;
     const target = r.kind==='phrases' ? e.t : e.w;
     h += '<div class="smart-item"><b>'+escapeHtml(target)+'</b> — '+escapeHtml(r.kind==='phrases'?e.jp:e.m)
       + '<div class="judge">'
+      + (r.status==='updated'?'<span>登録済み項目を更新</span>':'')
       + '<span>保存先：'+(r.kind==='phrases'?'フレーズ':'単語')+'</span>'
       + '<span>カテゴリー：'+escapeHtml(e.cat||'その他')+'</span>'
       + (r.kind==='vocab'?'<span>品詞：'+escapeHtml(e.pos||'名詞')+'</span>':'')
       + '<span>読み方：'+escapeHtml(e.r||'音声で確認')+(r.readingAuto?'（自動生成）':'')+'</span>'
-      + (e.ex?'<span>例文：自動生成</span>':'')
+      + (e.ex?'<span>例文：'+(r.exampleFromPaste?'貼り付け内容':'自動生成')+'</span>':'')
       + (r.fromJp?'<span>日本語「'+escapeHtml(r.fromJp)+'」から変換</span>':'')
-      + (r.meaningKnown?'<span>意味：辞書から自動入力</span>':'<span class="warn">意味：要確認 — 編集で直せます</span>')
+      + (r.meaningFromPaste?'<span>意味：貼り付け内容</span>':(r.meaningKnown?'<span>意味：辞書から自動入力</span>':'<span class="warn">意味：要確認 — 編集で直せます</span>'))
       + '</div></div>';
   });
   others.forEach(r=>{
@@ -1551,18 +1602,21 @@ function renderSmartResults(results, batch){
       + (r.status==='dup'?'<span class="warn">すでに登録済みのためスキップ（保存先：'+(r.kind==='phrases'?'フレーズ':'単語')+'）</span>':'<span class="warn">'+escapeHtml(r.note||'追加できませんでした')+'</span>')
       + '</div></div>';
   });
-  if(added.length){
-    const firstKind = added[0].kind;
+  if(done.length){
+    const firstKind = done[0].kind;
     h += '<div class="smart-actions"><button class="smart-view" onclick="setTab(\''+firstKind+'\')">追加した一覧を見る</button>'
-      + '<button class="smart-undo" onclick="undoSmartBatch()">今の追加を取り消す</button></div>';
+      + '<button class="smart-undo" onclick="undoSmartBatch()">'+(updated.length?'今の追加・更新を取り消す':'今の追加を取り消す')+'</button></div>';
   }
   box.innerHTML = h;
   box.classList.remove('hidden');
 }
 function runSmartAdd(rawList){
-  const results = rawList.map(smartAddOne).filter(r=>r.status!=='empty');
+  const results = rawList.map(function(item){
+    return (item && typeof item==='object') ? smartAddOne(item.text, item.pasted) : smartAddOne(item);
+  }).filter(r=>r.status!=='empty');
   if(!results.length) return;
-  const addedIds = results.filter(r=>r.status==='added').map(r=>({kind:r.kind, id:r.id}));
+  const addedIds = results.filter(r=>r.status==='added' || r.status==='updated')
+    .map(r=>({kind:r.kind, id:r.id, prev:r.prev||null}));
   if(addedIds.length){
     lastSmartBatch = { lang: lang, items: addedIds };
     saveStore();
@@ -1588,7 +1642,19 @@ function smartAddBulk(){
   const lines = ta ? ta.value.split('\n').map(s=>s.trim()).filter(Boolean) : [];
   if(!lines.length) return;
   if(ta) ta.value = '';
-  runSmartAdd(lines);
+  /* 各行「英語 | 意味 | 読み方 | 例文」形式（区切りは | または ｜、意味以降は省略可） */
+  const parsed = lines.map(function(line){
+    if(line.indexOf('|')<0 && line.indexOf('｜')<0) return line;
+    const parts = line.split(/[|｜]/).map(s=>s.trim());
+    if(!parts[0]) return null;
+    return { text: parts[0], pasted: {
+      meaning: parts[1]||'',
+      reading: parts[2]||'',
+      example: parts.slice(3).join(' | ').trim()
+    } };
+  }).filter(Boolean);
+  if(!parsed.length) return;
+  runSmartAdd(parsed);
 }
 function toggleSmartBulk(){
   const b = document.getElementById('smart-bulk');
@@ -1597,8 +1663,14 @@ function toggleSmartBulk(){
 function undoSmartBatch(){
   if(!lastSmartBatch) return;
   lastSmartBatch.items.forEach(it=>{
-    store[lastSmartBatch.lang][it.kind] = store[lastSmartBatch.lang][it.kind].filter(x=>x.id!==it.id);
-    learned.delete(lastSmartBatch.lang+(it.kind==='phrases'?'-ph-':'-vc-')+it.id);
+    if(it.prev){
+      const list = store[lastSmartBatch.lang][it.kind];
+      const idx = list.findIndex(x=>x.id===it.id);
+      if(idx>=0) list[idx] = Object.assign({}, it.prev);
+    } else {
+      store[lastSmartBatch.lang][it.kind] = store[lastSmartBatch.lang][it.kind].filter(x=>x.id!==it.id);
+      learned.delete(lastSmartBatch.lang+(it.kind==='phrases'?'-ph-':'-vc-')+it.id);
+    }
   });
   lastSmartBatch = null;
   saveStore(); render();
