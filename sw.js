@@ -1,5 +1,5 @@
 /* ことばノート Service Worker */
-const CACHE = 'kotoba-note-v8';
+const CACHE = 'kotoba-note-v9';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_URL = new URL('./', self.location.href).href;
 const CORE_PATHS = [
