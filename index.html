@@ -1063,6 +1063,7 @@ function phraseCardHtml(p){
     + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
     + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
+    + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')
     + '<div class="item-actions" style="margin-top:8px"><button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
     + itemActions('phrases', p.id)
     + '</div>'
@@ -1514,7 +1515,7 @@ function reviewCardData(card){
   const it = store[lang][card.kind].find(x=>x.id===card.id);
   if(!it) return null;
   if(card.kind==='phrases'){
-    return { target:it.t, reading:(lang==='en'?'':(it.r||'')), mean:it.jp, note:it.n||'', ex:'', exJp:'', cat:itemCat(it), kindLabel:'フレーズ' };
+    return { target:it.t, reading:(lang==='en'?'':(it.r||'')), mean:it.jp, note:it.n||'', ex:it.ex||'', exJp:it.exJp||'', cat:itemCat(it), kindLabel:'フレーズ' };
   }
   return { target:it.w, reading:(lang==='en'?'':(it.r||'')), mean:it.m, note:'', ex:it.ex||'', exJp:it.exJp||'', cat:itemCat(it), kindLabel:'単語・'+(it.pos||'その他') };
 }
