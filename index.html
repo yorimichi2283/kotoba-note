@@ -2294,7 +2294,7 @@ function smartAddOne(raw, pasted){
         meaningKnown: !meaningNeedsFix(e.jp), meaningFromPaste: !!pasted.meaning,
         readingAuto: readingAuto, exampleFromPaste: !!pasted.example, fromJp:res.fromJp||'' };
     }
-    return { status:'dup', input: raw, kind: existing.kind, target: targetText };
+    return { status:'dup', input: raw, kind: existing.kind, target: targetText, entry: e, fromJp: res.fromJp||'' };
   }
   const id = uid();
   if(res.kind==='phrases'){
@@ -2338,7 +2338,8 @@ function renderSmartResults(results, batch){
       + '</div></div>';
   });
   others.forEach(r=>{
-    h += '<div class="smart-item"><b>'+escapeHtml(r.input||'')+'</b><div class="judge">'
+    const dupLabel = (r.status==='dup' && r.target) ? (escapeHtml(r.input||'')+' → <b>'+escapeHtml(r.target)+'</b>') : escapeHtml(r.input||'');
+    h += '<div class="smart-item">'+dupLabel+'<div class="judge">'
       + (r.status==='dup'?'<span class="warn">すでに登録済みのためスキップ（保存先：'+(r.kind==='phrases'?'フレーズ':'単語')+'）</span>':'<span class="warn">'+escapeHtml(r.note||'追加できませんでした')+'</span>')
       + '</div></div>';
   });
@@ -2572,8 +2573,15 @@ refreshSmartLang();
 
 /* ===== PWA：Service Worker 登録とインストール案内 ===== */
 if('serviceWorker' in navigator){
+  const hadController = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(hadController && !swReloaded){ swReloaded = true; location.reload(); }
+  });
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function(reg){ return reg.update(); })
+      .catch(function(){});
   });
 }
 window.addEventListener('appinstalled', function(){

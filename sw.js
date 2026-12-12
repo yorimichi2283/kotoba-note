@@ -1,5 +1,5 @@
 /* ことばノート Service Worker */
-const CACHE = 'kotoba-note-v17';
+const CACHE = 'kotoba-note-v18';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_URL = new URL('./', self.location.href).href;
 const CORE_PATHS = [
@@ -33,7 +33,29 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return; /* 翻訳API等は直接通信 */
   const isNavigate = e.request.mode === 'navigate';
+  const isIndex = isNavigate || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+  if (isIndex) {
+    /* ページ本体はネットワーク優先：更新がすぐ届く。オフライン時のみキャッシュ */
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' }).then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(INDEX_URL, copy); }).catch(function () {});
+        return res;
+      }).catch(function (err) {
+        return caches.match(INDEX_URL, { ignoreSearch: true }).then(function (idx) {
+          if (idx) return idx;
+          return caches.match(ROOT_URL, { ignoreSearch: true }).then(function (root) {
+            if (root) return root;
+            throw err;
+          });
+        });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
@@ -41,17 +63,6 @@ self.addEventListener('fetch', function (e) {
         const copy = res.clone();
         caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); }).catch(function () {});
         return res;
-      }).catch(function (err) {
-        if (isNavigate) {
-          return caches.match(INDEX_URL, { ignoreSearch: true }).then(function (idx) {
-            if (idx) return idx;
-            return caches.match(ROOT_URL, { ignoreSearch: true }).then(function (root) {
-              if (root) return root;
-              throw err;
-            });
-          });
-        }
-        throw err;
       });
     })
   );
