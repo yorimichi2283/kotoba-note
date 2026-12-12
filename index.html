@@ -123,7 +123,8 @@
   .phrase-target{font-size:19px;font-weight:800;line-height:1.35;margin:2px 0 2px;word-break:break-word}
   body[data-lang="ko"] .phrase-target{font-size:20px}
   .phrase-reading{font-size:13px;color:var(--accent);font-weight:700}
-  .phrase-note{font-size:12.5px;color:var(--muted);margin-top:6px;white-space:pre-wrap}
+  .trip-btn.on{background:#0b7285;color:#fff;border-color:#0b7285}.trip-chip.active{background:#0b7285;color:#fff}
+.phrase-note{font-size:12.5px;color:var(--muted);margin-top:6px;white-space:pre-wrap}
   .icon-btn{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line);background:var(--surface2);cursor:pointer;display:grid;place-items:center;font-size:18px;color:var(--text)}
   .icon-btn:active{transform:scale(.96)}
   .check-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);min-height:32px}
@@ -750,7 +751,9 @@ function catChipsHtml(kind, baseList){
   baseList.forEach(it=>{ const c=itemCat(it); counts[c]=(counts[c]||0)+1; });
   let h = '<div class="cat-bar" role="tablist" aria-label="カテゴリーで絞り込み">';
   h += '<button class="cat-chip '+(catFilter[kind]==='all'?'active':'')+'" onclick="setCatFilter(\''+kind+'\',\'all\')">すべて <b>'+baseList.length+'</b></button>';
-  CATEGORIES.forEach(c=>{
+  const tripCount = baseList.filter(it=>it.trip).length;
+h += '<button class="cat-chip trip-chip '+(catFilter[kind]==='__trip'?'active':'')+'" onclick="setCatFilter(\''+kind+'\',\'__trip\')">✈ 次の旅行に使う <b>'+tripCount+'</b></button>';
+CATEGORIES.forEach(c=>{
     if(!counts[c]) return;
     h += '<button class="cat-chip '+(catFilter[kind]===c?'active':'')+'" onclick="setCatFilter(\''+kind+'\',\''+escapeAttr(c)+'\')">'+escapeHtml(c)+' <b>'+counts[c]+'</b></button>';
   });
@@ -1119,6 +1122,18 @@ function doDelete(kind, id){
   pendingDelete=null; quizState=null;
   saveStore(); render();
 }
+function tripBtnHtml(kind, id){
+const it = items(kind).find(x=>x.id===id);
+const on = !!(it && it.trip);
+return '<button class="mini-btn trip-btn'+(on?' on':'')+'" onclick="toggleTrip(\''+kind+'\',\''+id+'\')">'+(on?'✈ 次の旅行リスト入り':'✈ 次の旅行に使う')+'</button>';
+}
+function toggleTrip(kind, id){
+const it = items(kind).find(x=>x.id===id);
+if(!it) return;
+it.trip = !it.trip;
+saveStore();
+render();
+}
 function itemActions(kind, id){
   if(pendingDelete && pendingDelete.kind===kind && pendingDelete.id===id){
     return '<div class="item-actions"><span style="font-size:12px;font-weight:800;color:#f04438">削除しますか？</span>'
@@ -1126,6 +1141,7 @@ function itemActions(kind, id){
       + '<button class="mini-btn" onclick="cancelDelete()">やめる</button></div>';
   }
   return '<div class="item-actions">'
+    + tripBtnHtml(kind, id)
     + '<button class="mini-btn" onclick="startEdit(\''+kind+'\',\''+id+'\')">✏️ 編集</button>'
     + '<button class="mini-btn danger" onclick="askDelete(\''+kind+'\',\''+id+'\')">🗑 削除</button></div>';
 }
@@ -1163,7 +1179,8 @@ function renderPhrases(){
   html += catChipsHtml('phrases', searched);
   html += filterRowHtml('phrases');
   let list = base;
-  if(catFilter.phrases!=='all') list = list.filter(p=>itemCat(p)===catFilter.phrases);
+  if(catFilter.phrases==='__trip') list = list.filter(p=>p.trip);
+  else if(catFilter.phrases!=='all') list = list.filter(p=>itemCat(p)===catFilter.phrases);
   list = sortItems('phrases', list);
   if(!list.length){ html += emptyState('この条件ではフレーズがありません', 'カテゴリーや「覚えた」絞り込み、検索ワードを変えてみてください。'); return html; }
   // カテゴリー順に並べてグループ表示（すべて表示のとき）
@@ -1213,7 +1230,8 @@ function renderVocab(){
   html += catChipsHtml('vocab', searched);
   html += filterRowHtml('vocab');
   let list = base;
-  if(catFilter.vocab!=='all') list = list.filter(v=>itemCat(v)===catFilter.vocab);
+  if(catFilter.vocab==='__trip') list = list.filter(v=>v.trip);
+  else if(catFilter.vocab!=='all') list = list.filter(v=>itemCat(v)===catFilter.vocab);
   list = sortItems('vocab', list);
   if(!list.length){ html += emptyState('この条件では単語がありません', 'カテゴリーや「覚えた」絞り込み、検索ワードを変えてみてください。'); return html; }
   let ordered = list;
