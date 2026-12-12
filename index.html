@@ -124,6 +124,7 @@
   body[data-lang="ko"] .phrase-target{font-size:20px}
   .phrase-reading{font-size:13px;color:var(--accent);font-weight:700}
   .trip-btn.on{background:#0b7285;color:#fff;border-color:#0b7285}.trip-chip.active{background:#0b7285;color:#fff}
+.ko-tip{font-size:12px;color:#0b7285;background:#e6fcf5;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.5}
 .phrase-note{font-size:12.5px;color:var(--muted);margin-top:6px;white-space:pre-wrap}
   .icon-btn{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line);background:var(--surface2);cursor:pointer;display:grid;place-items:center;font-size:18px;color:var(--text)}
   .icon-btn:active{transform:scale(.96)}
@@ -679,6 +680,24 @@ localStorage.setItem(KEY, JSON.stringify(store));
 })();
 </script>
 <script>
+/* seed: 韓国語フレーズ46選（2026-12-13） */
+(function(){
+try{
+var KEY='kotoba-note-v1';
+var raw=localStorage.getItem(KEY); if(!raw) return;
+var store=JSON.parse(raw); if(!store||!store.ko||store.seededKoPhrases46) return;
+if(!Array.isArray(store.ko.phrases)) store.ko.phrases=[];
+var entries=[["안녕하세요", "アンニョンハセヨ", "こんにちは／おはようございます", "あいさつ", "안녕하세요, 오랜만이에요.", "こんにちは、お久しぶりです。"], ["반가워요", "パンガウォヨ", "会えてうれしいです（はじめまして）", "あいさつ", "처음 뵙겠습니다. 반가워요.", "初めまして。お会いできてうれしいです。"], ["고마워요", "コマウォヨ", "ありがとう", "あいさつ", "도와줘서 고마워요.", "手伝ってくれてありがとう。"], ["괜찮아요", "クェンチャナヨ", "大丈夫です", "あいさつ", "저는 괜찮아요.", "私は大丈夫です。"], ["잠깐만요!", "チャムッカンマニョ", "ちょっと待ってください！", "あいさつ", "잠깐만요! 금방 갈게요.", "ちょっと待ってください！すぐ行きます。"], ["신경 쓰지 마세요", "シンギョン スジ マセヨ", "気にしないでください", "あいさつ", "신경 쓰지 마세요. 제가 할게요.", "気にしないでください。私がやります。"], ["그렇구나", "クロクナ", "なるほど（カジュアル）", "日常会話", "아, 그렇구나!", "ああ、なるほど！"], ["그렇군요", "クロクニョ", "なるほど（丁寧）", "日常会話", "그렇군요. 이해했어요.", "なるほど。分かりました。"], ["맞아요", "マジャヨ", "そうですね、確かに", "日常会話", "맞아요. 저도 그렇게 생각해요.", "そうですね。私もそう思います。"], ["그러네요", "クロネヨ", "そうですね、確かに", "日常会話", "그러네요. 정말 예뻐요.", "そうですね。本当にきれいです。"], ["몰라요", "モルラヨ", "知りません、わかりません", "日常会話", "저도 몰라요.", "私も分かりません。"], ["아직 없어요", "アジク オプソヨ", "まだないです", "日常会話", "아직 시간이 없어요.", "まだ時間がありません。"], ["대박!", "テバク", "すごい！", "感情・体調", "대박! 정말 맛있어요.", "すごい！本当においしいです。"], ["좋네요!", "チョンネヨ", "いいですね！", "感情・体調", "날씨가 좋네요!", "天気がいいですね！"], ["좋겠네요!", "チョッケンネヨ", "（相手のことに）いいですね、うらやましい！", "感情・体調", "여행 가요? 좋겠네요!", "旅行に行くんですか？いいですね！"], ["완전 좋아!", "ワンジョン チョア", "めっちゃいい！", "感情・体調", "이 노래 완전 좋아!", "この曲めっちゃいい！"], ["좋아해요", "チョアヘヨ", "好きです", "感情・体調", "저는 한국 음식을 좋아해요.", "私は韓国料理が好きです。"], ["재밌어요", "チェミッソヨ", "おもしろいです", "感情・体調", "이 영화 재밌어요.", "この映画はおもしろいです。"], ["웃겨요", "ウッキョヨ", "ウケる、笑える", "感情・体調", "그 이야기 정말 웃겨요.", "その話、本当に笑えます。"], ["똑같네요", "トッカンネヨ", "同じですね", "感情・体調", "우리 생각이 똑같네요.", "私たちの考えは同じですね。"], ["엥 진짜요?", "エン チンチャヨ", "えっ、本当ですか？", "感情・体調", "엥 진짜요? 몰랐어요.", "えっ、本当ですか？知りませんでした。"], ["괜찮아요?", "クェンチャナヨ", "大丈夫ですか？", "日常会話", "괜찮아요? 안색이 안 좋아요.", "大丈夫ですか？顔色がよくありません。"], ["왜요?", "ウェヨ", "なんでですか？", "日常会話", "왜요? 무슨 일 있어요?", "なんでですか？何かありましたか？"], ["뭐가요?", "ムォガヨ", "何がですか？", "日常会話", "뭐가요? 다시 말해 주세요.", "何がですか？もう一度言ってください。"], ["무슨 말이에요?", "ムスン マリエヨ", "どういう意味ですか？", "日常会話", "무슨 말이에요? 이해가 안 돼요.", "どういう意味ですか？理解できません。"], ["이름이 뭐예요?", "イルミ ムォエヨ", "名前は何ですか？", "日常会話", "이름이 뭐예요? 저는 츠바사예요.", "名前は何ですか？私はつばさです。"], ["몇 살이에요?", "ミョッ サリエヨ", "何歳ですか？", "日常会話", "몇 살이에요? 저는 스물일곱 살이에요.", "何歳ですか？私は27歳です。"], ["무슨 일 해요?", "ムスン イル ヘヨ", "何の仕事をしていますか？", "仕事・学校", "무슨 일 해요? 저는 영상을 만들어요.", "何の仕事をしていますか？私は動画を作っています。"], ["어디 살아요?", "オディ サラヨ", "どこに住んでいますか？", "日常会話", "어디 살아요? 저는 요코하마에 살아요.", "どこに住んでいますか？私は横浜に住んでいます。"], ["지금 뭐 하고 있어요?", "チグム ムォ ハゴ イッソヨ", "今何してますか？", "日常会話", "지금 뭐 하고 있어요? 저는 집에 있어요.", "今何してますか？私は家にいます。"], ["오늘은 뭐 해요?", "オヌルン ムォ ヘヨ", "今日は何しますか？", "日常会話", "오늘은 뭐 해요? 저는 일해요.", "今日は何しますか？私は仕事です。"], ["좋아해요?", "チョアヘヨ", "好きですか？", "日常会話", "한국 음식 좋아해요?", "韓国料理は好きですか？"], ["이거 알아요?", "イゴ アラヨ", "これ知ってますか？", "日常会話", "이거 알아요? 유명한 곳이에요.", "これ知ってますか？有名な場所です。"], ["○○ 해 본 적 있어요?", "○○ ヘ ボン ジョク イッソヨ", "○○したことありますか？", "日常会話", "한국에 가 본 적 있어요?", "韓国に行ったことありますか？"], ["내일은 어때요?", "ネイルン オッテヨ", "明日はどうですか？", "日常会話", "내일은 어때요? 시간 있어요?", "明日はどうですか？時間ありますか？"], ["한국어 잘 못해요", "ハングゴ チャル モッテヨ", "韓国語があまりできません", "日常会話", "한국어 잘 못해요. 천천히 말해 주세요.", "韓国語があまりできません。ゆっくり話してください。"], ["한국어는 어려워요", "ハングゴヌン オリョウォヨ", "韓国語は難しいです", "日常会話", "한국어는 어려워요. 그래도 재밌어요.", "韓国語は難しいです。でもおもしろいです。"], ["영어 할 수 있어요?", "ヨンオ ハル ス イッソヨ", "英語話せますか？", "日常会話", "영어 할 수 있어요? 일본어는요?", "英語話せますか？日本語はどうですか？"], ["글로 써 줄래요?", "クルロ ソ ジュルレヨ", "文字で書いてもらえますか？", "日常会話", "글로 써 줄래요? 잘 못 들었어요.", "文字で書いてもらえますか？よく聞き取れませんでした。"], ["번역기 쓸게요", "ポニョッキ スルケヨ", "翻訳アプリを使いますね", "日常会話", "번역기 쓸게요. 잠깐만요.", "翻訳アプリを使いますね。ちょっと待ってください。"], ["들려요?", "トゥルリョヨ", "聞こえますか？", "日常会話", "들려요? 제 목소리 들려요?", "聞こえますか？私の声、聞こえますか？"], ["어디 가요?", "オディ ガヨ", "どこ行くんですか？", "旅行", "어디 가요? 저는 서울에 가요.", "どこ行くんですか？私はソウルに行きます。"], ["○월에 한국에 갈 거예요", "○ウォレ ハングゲ カル コエヨ", "○月に韓国に行く予定です", "旅行", "다음 달에 한국에 갈 거예요.", "来月、韓国に行く予定です。"], ["놀러 가요", "ノルロ ガヨ", "遊びに行きます", "旅行", "주말에 바다에 놀러 가요.", "週末に海へ遊びに行きます。"], ["놀러 와요!", "ノルロ ワヨ", "遊びに来てください！", "旅行", "일본에 놀러 와요!", "日本に遊びに来てください！"], ["혼자", "ホンジャ", "1人で", "旅行", "저는 혼자 여행해요.", "私は1人で旅行します。"], ["셋이서", "セシソ", "3人で", "旅行", "우리는 셋이서 가요.", "私たちは3人で行きます。"], ["사진 보낼게요", "サジン ポネルケヨ", "写真送りますね", "旅行", "사진 보낼게요. 확인해 주세요.", "写真送りますね。確認してください。"], ["사람마다 달라요", "サランマダ タルラヨ", "人によります", "日常会話", "사람마다 달라요. 저는 좋아해요.", "人によります。私は好きです。"]];
+entries.forEach(function(e,i){
+var exists=store.ko.phrases.some(function(x){return String(x.t||'').trim()===e[0];});
+if(!exists) store.ko.phrases.push({id:'seed-kop46-'+i,t:e[0],r:e[1],jp:e[2],n:'',ex:e[4],exJp:e[5],cat:e[3]});
+});
+store.seededKoPhrases46=true;
+localStorage.setItem(KEY, JSON.stringify(store));
+}catch(e){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
@@ -1165,6 +1184,44 @@ function emptyState(title, hint){
 }
 
 /* ===== 一覧描画 ===== */
+
+/* ===== 韓国語パッチム・読み方のコツ（全カードに自動表示） ===== */
+function koReadingTips(text){
+if(lang!=='ko') return '';
+const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const REP={'ㄱ':'ク','ㄲ':'ク','ㄳ':'ク','ㄴ':'ン','ㄵ':'ン','ㄶ':'ン','ㄷ':'ッ','ㅅ':'ッ','ㅆ':'ッ','ㅈ':'ッ','ㅊ':'ッ','ㅌ':'ッ','ㅎ':'ッ','ㄹ':'ル','ㅁ':'ム','ㅂ':'プ','ㅄ':'プ','ㅍ':'プ','ㅇ':'ング'};
+const syl=[];
+for(const ch of String(text||'')){
+const code=ch.charCodeAt(0);
+if(code>=0xAC00&&code<=0xD7A3){const idx=code-0xAC00;syl.push({ch:ch,cho:Math.floor(idx/588),jong:idx%28});}
+else if(ch===' ') syl.push({space:true});
+}
+if(!syl.length) return '';
+const tips=[];
+for(let i=0;i<syl.length;i++){
+const s=syl[i]; if(s.space||!s.jong) continue;
+const jong=JONG[s.jong];
+const next=syl[i+1];
+const nextCho=(next&&!next.space)?CHO[next.cho]:null;
+if(nextCho==='ㅇ'&&jong!=='ㅇ'){
+tips.push(s.ch+'のパッチム'+jong+'は次の母音とつながって読む（連音）');
+}else if(jong.length===2){
+tips.push(s.ch+'は二重パッチム'+jong+'。片方だけ発音する');
+}else if(jong==='ㅇ'){
+tips.push(s.ch+'のパッチムㅇは「ング」の音');
+}else if(jong==='ㄹ'){
+tips.push(s.ch+'のパッチムㄹは舌先を上につけて「ル」');
+}else if(REP[jong]){
+tips.push(s.ch+'のパッチム'+jong+'は「'+REP[jong]+'」と短く止める');
+}
+if(tips.length>=3) break;
+}
+if(!tips.length) return '<div class="ko-tip">読み方のコツ：パッチムなし。母音で終わるのでそのまま読める</div>';
+const uniq=[...new Set(tips)].slice(0,3);
+return '<div class="ko-tip">読み方のコツ：'+escapeHtml(uniq.join('／'))+'</div>';
+}
+
 function phraseCardHtml(p){
   const key = lang+'-ph-'+p.id;
   const done = learned.has(key);
@@ -1173,6 +1230,7 @@ function phraseCardHtml(p){
     + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
     + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
+    + koReadingTips(p.t)
     + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')
     + '<div class="item-actions" style="margin-top:8px"><button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
     + itemActions('phrases', p.id)
@@ -1226,6 +1284,7 @@ function vocabCardHtml(v){
   return '<article class="vocab"><div class="vocab-top"><div><div class="vocab-word">'+escapeHtml(v.w)+'</div>'
     + (lang!=='en' && v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
     + '<div class="vocab-mean">'+escapeHtml(v.m)+'</div>'
+    + koReadingTips(v.w)
     + (v.ex?'<div class="vocab-ex"><b>'+escapeHtml(v.ex)+'</b>'+(v.exJp?'<br>'+escapeHtml(v.exJp):'')+'</div>':'')
     + '<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(v.w)+'">🔊</button>'
     + '<button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
