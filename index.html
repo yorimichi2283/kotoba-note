@@ -609,6 +609,23 @@ ko: {
 })();
 </script>
 <script>
+/* seed: 好きです（韓国語フレーズ） */
+(function(){
+  try{
+    var KEY='kotoba-note-v1';
+    var raw=localStorage.getItem(KEY); if(!raw) return;
+    var store=JSON.parse(raw); if(!store||!store.ko||store.seededSuki1) return;
+    if(!Array.isArray(store.ko.phrases)) store.ko.phrases=[];
+    var exists=store.ko.phrases.some(function(it){ return String(it.t||'').indexOf('좋아해요')===0; });
+    if(!exists){
+      store.ko.phrases.push({id:'seed-suki-1', t:'좋아해요!', r:'チョアヘヨ', jp:'好きです！', n:'日本語「好きです！」から自動変換', ex:'저는 한국 음식을 좋아해요.', exJp:'私は韓国料理が好きです。', cat:'感情・体調'});
+    }
+    store.seededSuki1=true;
+    localStorage.setItem(KEY, JSON.stringify(store));
+  }catch(e){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
@@ -2006,6 +2023,123 @@ Object.keys(LEX).forEach(l=>{
   });
 });
 
+
+/* ===== 日本語入力の自動変換：追加辞書（日本語→英語／韓国語） ===== */
+/* 形式: 日本語: [言葉, 読み方, カテゴリー, 種別, 例文, 例文の訳] */
+const JP_EXTRA = {
+ko: {
+"好きです":["좋아해요!","チョアヘヨ","感情・体調","phrases","저는 한국 음식을 좋아해요.","私は韓国料理が好きです。"],
+"好き":["좋아해요","チョアヘヨ","感情・体調","phrases","저는 음악을 좋아해요.","私は音楽が好きです。"],
+"大好きです":["정말 좋아해요!","チョンマル チョアヘヨ","感情・体調","phrases","한국을 정말 좋아해요.","韓国が大好きです。"],
+"大好き":["정말 좋아해요","チョンマル チョアヘヨ","感情・体調","phrases","이 노래를 정말 좋아해요.","この歌が大好きです。"],
+"愛してます":["사랑해요","サランヘヨ","感情・体調","phrases","사랑해요.","愛しています。"],
+"愛してる":["사랑해","サランへ","感情・体調","phrases","사랑해.","愛してる。"],
+"会いたいです":["보고 싶어요","ポゴ シッポヨ","感情・体調","phrases","빨리 보고 싶어요.","早く会いたいです。"],
+"会いたい":["보고 싶어요","ポゴ シッポヨ","感情・体調","phrases","보고 싶어요.","会いたいです。"],
+"うれしいです":["기뻐요","キッポヨ","感情・体調","phrases","만나서 기뻐요.","会えてうれしいです。"],
+"楽しいです":["즐거워요","チュルゴウォヨ","感情・体調","phrases","오늘 정말 즐거워요.","今日は本当に楽しいです。"],
+"楽しい":["즐거워요","チュルゴウォヨ","感情・体調","phrases","여행이 즐거워요.","旅行が楽しいです。"],
+"疲れました":["피곤해요","ピゴネヨ","感情・体調","phrases","오늘은 피곤해요.","今日は疲れました。"],
+"お腹が空きました":["배고파요","ペゴパヨ","感情・体調","phrases","배고파요. 밥 먹을까요?","お腹が空きました。ご飯を食べましょうか？"],
+"喉が渇きました":["목말라요","モンマルラヨ","感情・体調","phrases","목말라요. 물 주세요.","喉が渇きました。水をください。"],
+"眠いです":["졸려요","チョルリョヨ","感情・体調","phrases","너무 졸려요.","とても眠いです。"],
+"大丈夫です":["괜찮아요","クェンチャナヨ","日常会話","phrases","괜찮아요, 걱정 마세요.","大丈夫です、心配しないでください。"],
+"大丈夫":["괜찮아요","クェンチャナヨ","日常会話","phrases","괜찮아요.","大丈夫です。"],
+"わかりました":["알겠어요","アルゲッソヨ","日常会話","phrases","네, 알겠어요.","はい、分かりました。"],
+"わかりません":["모르겠어요","モルゲッソヨ","日常会話","phrases","잘 모르겠어요.","よく分かりません。"],
+"行きたいです":["가고 싶어요","カゴ シッポヨ","日常会話","phrases","한국에 가고 싶어요.","韓国に行きたいです。"],
+"食べたいです":["먹고 싶어요","モッコ シッポヨ","食事","phrases","삼겹살이 먹고 싶어요.","サムギョプサルが食べたいです。"],
+"飲みたいです":["마시고 싶어요","マシゴ シッポヨ","食事","phrases","커피가 마시고 싶어요.","コーヒーが飲みたいです。"],
+"買いたいです":["사고 싶어요","サゴ シッポヨ","買い物","phrases","이걸 사고 싶어요.","これを買いたいです。"],
+"これをください":["이거 주세요","イゴ ジュセヨ","買い物","phrases","이거 주세요.","これをください。"],
+"おすすめは何ですか":["추천 메뉴가 뭐예요?","チュチョン メニュガ ムォエヨ","食事","phrases","추천 메뉴가 뭐예요?","おすすめのメニューは何ですか？"],
+"写真を撮ってもいいですか":["사진 찍어도 돼요?","サジン チゴド トェヨ","旅行","phrases","여기서 사진 찍어도 돼요?","ここで写真を撮ってもいいですか？"],
+"トイレはどこですか":["화장실이 어디예요?","ファジャンシリ オディエヨ","旅行","phrases","화장실이 어디예요?","トイレはどこですか？"],
+"駅はどこですか":["역이 어디예요?","ヨギ オディエヨ","交通・移動","phrases","역이 어디예요?","駅はどこですか？"],
+"いくらですか":["얼마예요?","オルマエヨ","買い物","phrases","이거 얼마예요?","これはいくらですか？"],
+"ありがとうございました":["감사했습니다","カムサヘッスムニダ","あいさつ","phrases","도와주셔서 감사했습니다.","助けてくださってありがとうございました。"],
+"お疲れ様でした":["수고하셨습니다","スゴハショッスムニダ","仕事・学校","phrases","오늘 수고하셨습니다.","今日はお疲れ様でした。"],
+"よろしくお願いします":["잘 부탁드립니다","チャル プタクトゥリムニダ","あいさつ","phrases","잘 부탁드립니다.","よろしくお願いいたします。"],
+"また会いましょう":["또 만나요","ット マンナヨ","あいさつ","phrases","내일 또 만나요.","明日また会いましょう。"],
+"気をつけてください":["조심하세요","チョシマセヨ","日常会話","phrases","길 조심하세요.","道に気をつけてください。"],
+"頑張ってください":["힘내세요","ヒムネセヨ","日常会話","phrases","힘내세요! 응원할게요.","頑張ってください！応援します。"],
+"おめでとうございます":["축하합니다","チュカハムニダ","あいさつ","phrases","생일 축하합니다.","お誕生日おめでとうございます。"],
+"誕生日おめでとう":["생일 축하해요","センイル チュカヘヨ","あいさつ","phrases","생일 축하해요!","お誕生日おめでとう！"],
+"日本人です":["일본 사람이에요","イルボン サラミエヨ","日常会話","phrases","저는 일본 사람이에요.","私は日本人です。"],
+"韓国語を勉強しています":["한국어를 공부하고 있어요","ハングゴルル コンブハゴ イッソヨ","仕事・学校","phrases","한국어를 공부하고 있어요.","韓国語を勉強しています。"],
+"日本語を話せますか":["일본어를 할 수 있어요?","イルボノルル ハル ス イッソヨ","日常会話","phrases","일본어를 할 수 있어요?","日本語を話せますか？"],
+"少し待ってください":["잠시만 기다려 주세요","チャムシマン キダリョ ジュセヨ","日常会話","phrases","잠시만 기다려 주세요.","少し待ってください。"],
+"もう一度言ってください":["한 번 더 말해 주세요","ハン ボン ト マルヘ ジュセヨ","日常会話","phrases","한 번 더 말해 주세요.","もう一度言ってください。"],
+"ゆっくり話してください":["천천히 말해 주세요","チョンチョニ マルヘ ジュセヨ","日常会話","phrases","천천히 말해 주세요.","ゆっくり話してください。"],
+"助けてください":["도와주세요","トワジュセヨ","日常会話","phrases","도와주세요!","助けてください！"],
+"今日は暑いです":["오늘은 더워요","オヌルン トウォヨ","日常会話","phrases","오늘은 정말 더워요.","今日は本当に暑いです。"],
+"今日は寒いです":["오늘은 추워요","オヌルン チュウォヨ","日常会話","phrases","오늘은 추워요.","今日は寒いです。"],
+"美味しいです":["맛있어요","マシッソヨ","食事","phrases","정말 맛있어요.","本当に美味しいです。"],
+"美味しい":["맛있어요","マシッソヨ","食事","phrases","맛있어요.","美味しいです。"],
+"可愛いです":["귀여워요","クィヨウォヨ","日常会話","phrases","정말 귀여워요.","本当に可愛いです。"],
+"かっこいいです":["멋있어요","モシッソヨ","日常会話","phrases","정말 멋있어요.","本当にかっこいいです。"],
+"すごいです":["대단해요","テダネヨ","日常会話","phrases","정말 대단해요.","本当にすごいです。"],
+"本当ですか":["정말이에요?","チョンマリエヨ","日常会話","phrases","정말이에요?","本当ですか？"],
+"嘘でしょう":["거짓말이죠?","コジンマリジョ","日常会話","phrases","거짓말이죠?","嘘でしょう？"],
+"約束です":["약속이에요","ヤクソギエヨ","日常会話","phrases","약속이에요.","約束です。"],
+"楽しみにしています":["기대하고 있어요","キデハゴ イッソヨ","日常会話","phrases","기대하고 있어요.","楽しみにしています。"],
+"久しぶりです":["오랜만이에요","オレンマニエヨ","あいさつ","phrases","오랜만이에요. 잘 지내세요?","お久しぶりです。元気ですか？"],
+"元気ですか":["잘 지내세요?","チャル チネセヨ","あいさつ","phrases","잘 지내세요?","元気ですか？"],
+"元気です":["잘 지내요","チャル チネヨ","あいさつ","phrases","네, 잘 지내요.","はい、元気です。"],
+"名前は何ですか":["이름이 뭐예요?","イルミ ムォエヨ","日常会話","phrases","이름이 뭐예요?","お名前は何ですか？"],
+"どこから来ましたか":["어디에서 왔어요?","オディエソ ワッソヨ","旅行","phrases","어디에서 왔어요?","どこから来ましたか？"],
+"今何時ですか":["지금 몇 시예요?","チグム ミョッ シエヨ","日常会話","phrases","지금 몇 시예요?","今何時ですか？"],
+"明日会いましょう":["내일 만나요","ネイル マンナヨ","日常会話","phrases","내일 만나요.","明日会いましょう。"],
+"一緒に行きましょう":["같이 가요","カッチ カヨ","日常会話","phrases","같이 가요.","一緒に行きましょう。"],
+"一緒に食べましょう":["같이 먹어요","カッチ モゴヨ","食事","phrases","같이 먹어요.","一緒に食べましょう。"]
+},
+en: {
+"好きです":["I like it!","","感情・体調","phrases","I really like it.","本当に好きです。"],
+"好き":["I like it","","感情・体調","phrases","I like this song.","この歌が好きです。"],
+"大好きです":["I love it!","","感情・体調","phrases","I love this city.","この街が大好きです。"],
+"大好き":["I love it","","感情・体調","phrases","I love music.","音楽が大好きです。"],
+"愛してます":["I love you","","感情・体調","phrases","I love you.","愛しています。"],
+"会いたいです":["I miss you","","感情・体調","phrases","I miss you so much.","とても会いたいです。"],
+"うれしいです":["I'm happy","","感情・体調","phrases","I'm happy to see you.","会えてうれしいです。"],
+"楽しいです":["It's fun","","感情・体調","phrases","This trip is fun.","この旅行は楽しいです。"],
+"疲れました":["I'm tired","","感情・体調","phrases","I'm tired today.","今日は疲れました。"],
+"お腹が空きました":["I'm hungry","","感情・体調","phrases","I'm hungry. Let's eat.","お腹が空きました。食べましょう。"],
+"眠いです":["I'm sleepy","","感情・体調","phrases","I'm so sleepy.","とても眠いです。"],
+"大丈夫です":["It's okay","","日常会話","phrases","It's okay, don't worry.","大丈夫です、心配しないでください。"],
+"わかりました":["I understand","","日常会話","phrases","Yes, I understand.","はい、分かりました。"],
+"わかりません":["I don't understand","","日常会話","phrases","Sorry, I don't understand.","すみません、分かりません。"],
+"行きたいです":["I want to go","","日常会話","phrases","I want to go to Korea.","韓国に行きたいです。"],
+"食べたいです":["I want to eat","","食事","phrases","I want to eat sushi.","寿司が食べたいです。"],
+"これをください":["This one, please","","買い物","phrases","This one, please.","これをください。"],
+"おすすめは何ですか":["What do you recommend?","","食事","phrases","What do you recommend?","おすすめは何ですか？"],
+"トイレはどこですか":["Where is the restroom?","","旅行","phrases","Excuse me, where is the restroom?","すみません、トイレはどこですか？"],
+"ありがとうございました":["Thank you very much","","あいさつ","phrases","Thank you very much for your help.","助けてくださってありがとうございました。"],
+"よろしくお願いします":["Nice to meet you","","あいさつ","phrases","Nice to meet you.","よろしくお願いします／はじめまして。"],
+"また会いましょう":["See you again","","あいさつ","phrases","See you again soon.","またすぐ会いましょう。"],
+"頑張ってください":["Good luck!","","日常会話","phrases","Good luck! You can do it.","頑張ってください！きっとできます。"],
+"日本人です":["I'm Japanese","","日常会話","phrases","I'm Japanese.","私は日本人です。"],
+"英語を勉強しています":["I'm studying English","","仕事・学校","phrases","I'm studying English every day.","毎日英語を勉強しています。"],
+"美味しいです":["It's delicious","","食事","phrases","This is really delicious.","本当に美味しいです。"],
+"可愛いです":["It's cute","","日常会話","phrases","That's so cute.","とても可愛いです。"],
+"かっこいいです":["That's cool","","日常会話","phrases","That's really cool.","本当にかっこいいです。"],
+"本当ですか":["Really?","","日常会話","phrases","Really? That's great.","本当ですか？すごいですね。"],
+"楽しみにしています":["I'm looking forward to it","","日常会話","phrases","I'm looking forward to it.","楽しみにしています。"],
+"久しぶりです":["Long time no see","","あいさつ","phrases","Long time no see. How are you?","お久しぶりです。元気ですか？"],
+"一緒に行きましょう":["Let's go together","","日常会話","phrases","Let's go together.","一緒に行きましょう。"]
+}
+};
+function normalizeJp(t){
+  return String(t||'').trim().replace(/[\s　]/g,'').replace(/[。．.？?！!、,〜~…]+$/g,'');
+}
+Object.keys(JP_EXTRA).forEach(function(l){
+  Object.keys(JP_EXTRA[l]).forEach(function(jp){
+    const a = JP_EXTRA[l][jp];
+    const e = {t:a[0], w:a[0], jp:jp, m:jp, r:(l==='en'?'':a[1]), cat:a[2], pos:'表現', ex:a[4], exJp:a[5], kind:a[3]};
+    LEX_REV[l][jp] = e;
+    LEX_REV[l][normalizeJp(jp)] = e;
+  });
+});
+
 /* ===== AIにおまかせ追加：自動判断ロジック ===== */
 const CAT_RULES = [
   ['あいさつ', ['hello','hi','thank','sorry','please','excuse','good morning','good night','welcome','congratulations','안녕','감사','죄송','실례','어서 오','반갑','こんにちは','ありがとう','すみません','おはよう','こんばんは','はじめまして','さようなら']],
@@ -2068,7 +2202,7 @@ function smartClassify(rawInput){
   if(sep){ raw = sep[1].trim(); givenMeaning = sep[2].trim(); }
   const isJapanese = /[ぁ-んァ-ヶ一-龠]/.test(raw) && !/[a-zA-Z가-힣]/.test(raw);
   if(isJapanese){
-    const rev = LEX_REV[lang][raw] || LEX_REV[lang][raw.replace(/[。？！?！]/g,'')];
+    const rev = LEX_REV[lang][raw] || LEX_REV[lang][normalizeJp(raw)] || LEX_REV[lang][normalizeJp(raw).replace(/(です|だ)$/,'')] || LEX_REV[lang][normalizeJp(raw)+'です'];
     if(rev){
       return { kind: rev.kind, entry: rev, fromJp: raw, meaningKnown: true };
     }
@@ -2117,7 +2251,7 @@ function smartAddOne(raw, pasted){
   const res = smartClassify(raw);
   if(!res) return { status:'empty' };
   if(res.unknownJp){
-    return { status:'unknownJp', input: raw, note:'日本語の「'+res.unknownJp+'」は内蔵辞書に無く、'+(lang==='en'?'英語':'韓国語')+'に変換できませんでした。外国語の言葉そのものを入れてください。' };
+    return { status:'unknownJp', input: raw, note:'日本語の「'+res.unknownJp+'」を変換できませんでした。ネットに接続した状態でもう一度追加すると自動翻訳されます。' };
   }
   const e = Object.assign({}, res.entry);
   const hasPasted = !!(pasted && (pasted.meaning || (lang!=='en' && pasted.reading) || pasted.example));
@@ -2226,10 +2360,44 @@ function viewAdded(kind, cat){
   const c = document.getElementById('content');
   if(c) c.scrollIntoView({behavior:'smooth', block:'start'});
 }
-function runSmartAdd(rawList){
-  const results = rawList.map(function(item){
+async function translateJpOnline(jp){
+  const tl = lang==='en' ? 'en' : 'ko';
+  try{
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl='+tl+'&dt=t&q='+encodeURIComponent(jp));
+    if(r.ok){
+      const d = await r.json();
+      const t = (d[0]||[]).map(x=>x[0]).join('').trim();
+      if(t && !/[ぁ-んァ-ヶ一-龠]/.test(t)) return t;
+    }
+  }catch(e){}
+  try{
+    const r2 = await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(jp)+'&langpair=ja|'+tl);
+    if(r2.ok){
+      const d2 = await r2.json();
+      const t2 = String((d2.responseData||{}).translatedText||'').trim();
+      if(t2 && !/MYMEMORY WARNING/i.test(t2) && !/[ぁ-んァ-ヶ一-龠]/.test(t2)) return t2;
+    }
+  }catch(e){}
+  return '';
+}
+async function runSmartAdd(rawList){
+  let results = rawList.map(function(item){
     return (item && typeof item==='object') ? smartAddOne(item.text, item.pasted) : smartAddOne(item);
   }).filter(r=>r.status!=='empty');
+  const unknowns = results.filter(r=>r.status==='unknownJp');
+  if(unknowns.length && navigator.onLine){
+    const box0 = document.getElementById('smart-result');
+    if(box0){ box0.innerHTML = '<h4>日本語を自動翻訳しています…</h4>'; box0.classList.remove('hidden'); }
+    for(let i=0;i<unknowns.length;i++){
+      const jp = unknowns[i].input;
+      const translated = await translateJpOnline(jp);
+      if(translated){
+        const r = smartAddOne(translated, {meaning: normalizeJp(jp)});
+        if(r.status==='added' || r.status==='updated'){ r.fromJp = jp; results[results.indexOf(unknowns[i])] = r; }
+        else if(r.status==='dup'){ results[results.indexOf(unknowns[i])] = r; }
+      }
+    }
+  }
   if(!results.length) return;
   const addedIds = results.filter(r=>r.status==='added' || r.status==='updated')
     .map(r=>({kind:r.kind, id:r.id, prev:r.prev||null}));
