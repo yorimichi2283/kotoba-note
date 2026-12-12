@@ -626,6 +626,24 @@ ko: {
 })();
 </script>
 <script>
+/* seed: 韓国語5W1H＋数字（単語集） */
+(function(){
+  try{
+    var KEY='kotoba-note-v1';
+    var raw=localStorage.getItem(KEY); if(!raw) return;
+    var store=JSON.parse(raw); if(!store||!store.ko||store.seededKo5w1hNum1) return;
+    if(!Array.isArray(store.ko.vocab)) store.ko.vocab=[];
+    var ITEMS=[{"id": "seed-5w1h-1", "w": "누구", "r": "ヌグ", "pos": "疑問詞", "m": "誰（Who）", "ex": "누구예요?", "exJp": "誰ですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-2", "w": "무엇 / 뭐", "r": "ムオッ／ムォ", "pos": "疑問詞", "m": "何（What）", "ex": "이게 뭐예요?", "exJp": "これは何ですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-3", "w": "언제", "r": "オンジェ", "pos": "疑問詞", "m": "いつ（When）", "ex": "언제 가요?", "exJp": "いつ行きますか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-4", "w": "어디", "r": "オディ", "pos": "疑問詞", "m": "どこ（Where）", "ex": "어디에 가요?", "exJp": "どこへ行きますか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-5", "w": "왜", "r": "ウェ", "pos": "疑問詞", "m": "なぜ（Why）", "ex": "왜 안 왔어요?", "exJp": "なぜ来なかったんですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-6", "w": "어떻게", "r": "オットケ", "pos": "疑問詞", "m": "どうやって／どのように（How）", "ex": "역에 어떻게 가요?", "exJp": "駅へはどうやって行きますか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-7", "w": "어느", "r": "オヌ", "pos": "疑問詞", "m": "どの（Which）", "ex": "어느 게 좋아요?", "exJp": "どれがいいですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-8", "w": "얼마", "r": "オルマ", "pos": "疑問詞", "m": "いくら（How much）", "ex": "이거 얼마예요?", "exJp": "これはいくらですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-9", "w": "몇", "r": "ミョッ", "pos": "疑問詞", "m": "いくつ／何〜（How many）", "ex": "몇 살이에요?", "exJp": "何歳ですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-10", "w": "무슨", "r": "ムスン", "pos": "疑問詞", "m": "何の／どんな（What kind of）", "ex": "무슨 일 해요?", "exJp": "何の仕事をしていますか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-5w1h-11", "w": "어떤", "r": "オットン", "pos": "疑問詞", "m": "どんな（What kind of）", "ex": "어떤 음식을 좋아해요?", "exJp": "どんな食べ物が好きですか？", "cat": "疑問詞（5W1H）"}, {"id": "seed-num-1", "w": "하나 / 일", "r": "ハナ／イル", "pos": "数詞", "m": "1（固有語／漢字語）", "ex": "한 개 주세요.", "exJp": "1個ください。", "cat": "数字"}, {"id": "seed-num-2", "w": "둘 / 이", "r": "トゥル／イ", "pos": "数詞", "m": "2（固有語／漢字語）", "ex": "두 명이에요.", "exJp": "2人です。", "cat": "数字"}, {"id": "seed-num-3", "w": "셋 / 삼", "r": "セッ／サム", "pos": "数詞", "m": "3（固有語／漢字語）", "ex": "세 번 갔어요.", "exJp": "3回行きました。", "cat": "数字"}, {"id": "seed-num-4", "w": "넷 / 사", "r": "ネッ／サ", "pos": "数詞", "m": "4（固有語／漢字語）", "ex": "네 시에 만나요.", "exJp": "4時に会いましょう。", "cat": "数字"}, {"id": "seed-num-5", "w": "다섯 / 오", "r": "タソッ／オ", "pos": "数詞", "m": "5（固有語／漢字語）", "ex": "다섯 개 주세요.", "exJp": "5個ください。", "cat": "数字"}, {"id": "seed-num-6", "w": "여섯 / 육", "r": "ヨソッ／ユク", "pos": "数詞", "m": "6（固有語／漢字語）", "ex": "여섯 시 반이에요.", "exJp": "6時半です。", "cat": "数字"}, {"id": "seed-num-7", "w": "일곱 / 칠", "r": "イルゴプ／チル", "pos": "数詞", "m": "7（固有語／漢字語）", "ex": "일곱 살이에요.", "exJp": "7歳です。", "cat": "数字"}, {"id": "seed-num-8", "w": "여덟 / 팔", "r": "ヨドル／パル", "pos": "数詞", "m": "8（固有語／漢字語）", "ex": "여덟 명 왔어요.", "exJp": "8人来ました。", "cat": "数字"}, {"id": "seed-num-9", "w": "아홉 / 구", "r": "アホプ／ク", "pos": "数詞", "m": "9（固有語／漢字語）", "ex": "아홉 시에 시작해요.", "exJp": "9時に始まります。", "cat": "数字"}, {"id": "seed-num-10", "w": "열 / 십", "r": "ヨル／シプ", "pos": "数詞", "m": "10（固有語／漢字語）", "ex": "열 개 샀어요.", "exJp": "10個買いました。", "cat": "数字"}, {"id": "seed-num-11", "w": "스물 / 이십", "r": "スムル／イシプ", "pos": "数詞", "m": "20（固有語／漢字語）", "ex": "스무 살이에요.", "exJp": "20歳です。", "cat": "数字"}, {"id": "seed-num-12", "w": "서른 / 삼십", "r": "ソルン／サムシプ", "pos": "数詞", "m": "30（固有語／漢字語）", "ex": "서른 명쯤 왔어요.", "exJp": "30人くらい来ました。", "cat": "数字"}, {"id": "seed-num-13", "w": "백", "r": "ペク", "pos": "数詞", "m": "100（漢字語）", "ex": "백 원이에요.", "exJp": "100ウォンです。", "cat": "数字"}, {"id": "seed-num-14", "w": "천", "r": "チョン", "pos": "数詞", "m": "1,000（漢字語）", "ex": "천 원 주세요.", "exJp": "1,000ウォンください。", "cat": "数字"}, {"id": "seed-num-15", "w": "만", "r": "マン", "pos": "数詞", "m": "10,000（漢字語）", "ex": "만 원이에요.", "exJp": "10,000ウォンです。", "cat": "数字"}];
+    ITEMS.forEach(function(it){
+      var exists=store.ko.vocab.some(function(x){ return x.id===it.id || x.w===it.w; });
+      if(!exists) store.ko.vocab.push(it);
+    });
+    store.seededKo5w1hNum1=true;
+    localStorage.setItem(KEY, JSON.stringify(store));
+  }catch(e){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
@@ -686,7 +704,7 @@ let formOpen = { phrases:false, vocab:false, grammar:false };
 let showCount = { phrases:20, vocab:20, grammar:20 };
 const PAGE = 20;
 /* カテゴリー（フレーズ・単語共通） */
-const CATEGORIES = ['あいさつ','日常会話','旅行','食事','買い物','交通・移動','仕事・学校','感情・体調','その他','未分類'];
+const CATEGORIES = ['あいさつ','日常会話','旅行','食事','買い物','交通・移動','仕事・学校','感情・体調','疑問詞（5W1H）','数字','その他','未分類'];
 let catFilter = { phrases:'all', vocab:'all' };
 let sortMode = { phrases:'new', vocab:'new', grammar:'new' };
 let learnFilter = { phrases:'all', vocab:'all' };
