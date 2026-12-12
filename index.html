@@ -664,6 +664,21 @@ localStorage.setItem(KEY, JSON.stringify(store));
 })();
 </script>
 <script>
+/* seed: 仕事は何してるの？（英語） */
+(function(){
+try{
+var KEY='kotoba-note-v1';
+var raw=localStorage.getItem(KEY); if(!raw) return;
+var store=JSON.parse(raw); if(!store||!store.en||store.seededJpSent1) return;
+if(!Array.isArray(store.en.phrases)) store.en.phrases=[];
+var exists=store.en.phrases.some(function(x){return String(x.t||'').toLowerCase().indexOf('what do you do')===0;});
+if(!exists) store.en.phrases.push({id:'seed-jpsent-en1',t:'What do you do for work?',r:'',jp:'仕事は何してるの？',n:'',ex:'What do you do for work? I make videos.',exJp:'仕事は何してるの？動画を作っています。',cat:'仕事・学校'});
+store.seededJpSent1=true;
+localStorage.setItem(KEY, JSON.stringify(store));
+}catch(e){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
@@ -2145,6 +2160,9 @@ ko: {
 "どこから来ましたか":["어디에서 왔어요?","オディエソ ワッソヨ","旅行","phrases","어디에서 왔어요?","どこから来ましたか？"],
 "今何時ですか":["지금 몇 시예요?","チグム ミョッ シエヨ","日常会話","phrases","지금 몇 시예요?","今何時ですか？"],
 "明日会いましょう":["내일 만나요","ネイル マンナヨ","日常会話","phrases","내일 만나요.","明日会いましょう。"],
+"仕事は何してるの":["무슨 일 해요?","ムスン イル ヘヨ","仕事・学校","phrases","무슨 일 해요?","仕事は何をしていますか？"],
+"仕事は何ですか":["무슨 일 하세요?","ムスン イル ハセヨ","仕事・学校","phrases","무슨 일 하세요?","お仕事は何ですか？"],
+"何してるの":["뭐 해요?","ムォ ヘヨ","日常会話","phrases","지금 뭐 해요?","今何してるの？"],
 "一緒に行きましょう":["같이 가요","カッチ カヨ","日常会話","phrases","같이 가요.","一緒に行きましょう。"],
 "一緒に食べましょう":["같이 먹어요","カッチ モゴヨ","食事","phrases","같이 먹어요.","一緒に食べましょう。"]
 },
@@ -2180,6 +2198,9 @@ en: {
 "本当ですか":["Really?","","日常会話","phrases","Really? That's great.","本当ですか？すごいですね。"],
 "楽しみにしています":["I'm looking forward to it","","日常会話","phrases","I'm looking forward to it.","楽しみにしています。"],
 "久しぶりです":["Long time no see","","あいさつ","phrases","Long time no see. How are you?","お久しぶりです。元気ですか？"],
+"仕事は何してるの":["What do you do for work?","","仕事・学校","phrases","What do you do for work?","仕事は何をしていますか？"],
+"仕事は何ですか":["What do you do?","","仕事・学校","phrases","What do you do?","お仕事は何ですか？"],
+"何してるの":["What are you doing?","","日常会話","phrases","What are you doing now?","今何してるの？"],
 "一緒に行きましょう":["Let's go together","","日常会話","phrases","Let's go together.","一緒に行きましょう。"]
 }
 };
@@ -2260,13 +2281,6 @@ function smartClassify(rawInput){
     const rev = LEX_REV[lang][raw] || LEX_REV[lang][normalizeJp(raw)] || LEX_REV[lang][normalizeJp(raw).replace(/(です|だ)$/,'')] || LEX_REV[lang][normalizeJp(raw)+'です'];
     if(rev){
       return { kind: rev.kind, entry: rev, fromJp: raw, meaningKnown: true };
-    }
-    const revKeys = Object.keys(LEX_REV[lang]);
-    for(let i=0;i<revKeys.length;i++){
-      const k = revKeys[i];
-      if(k.length>=2 && (k.indexOf(raw)===0 || raw.indexOf(k)===0)){
-        return { kind: LEX_REV[lang][k].kind, entry: LEX_REV[lang][k], fromJp: raw, meaningKnown: true };
-      }
     }
     return { unknownJp: raw };
   }
@@ -2657,6 +2671,45 @@ async function translateJpOnline(jp){
   return '';
 }
 async function runSmartAdd(rawList){
+/* 日本語の文は全文を翻訳して追加する（部分一致で単語に潰さない） */
+if(rawList.length===1 && typeof rawList[0]==='string'){
+const rawJ = rawList[0].trim();
+const isJp = /[ぁ-んァ-ヶ一-龠]/.test(rawJ) && !/[a-zA-Z가-힣]/.test(rawJ);
+const exactJp = isJp && (LEX_REV[lang][rawJ] || LEX_REV[lang][normalizeJp(rawJ)]);
+if(isJp && !exactJp && rawJ.length>=4){
+const boxJ = document.getElementById('smart-result');
+if(boxJ){ boxJ.innerHTML = '<h4>日本語を翻訳しています…</h4>'; boxJ.classList.remove('hidden'); }
+const translated = navigator.onLine ? await translateOnline(rawJ, 'ja', lang) : '';
+if(translated){
+let analysis = {grammar:[], words:[]};
+if(lang==='ko') analysis = analyzeKorean(translated);
+const noteParts = [];
+if(analysis.grammar.length) noteParts.push('\u3010\u6587\u6cd5\u3011\n' + analysis.grammar.map(g=>'・'+g).join('\n'));
+if(analysis.words.length) noteParts.push('\u3010\u5358\u8a9e\u3011\n' + analysis.words.map(w=>'・'+w.w+'（'+w.r+'）＝'+w.m).join('\n'));
+const note = noteParts.join('\n\n');
+const norm = x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+let existing = items('phrases').find(x=>norm(x.t)===norm(translated));
+let status = 'added', pid;
+if(existing){ status='updated'; pid=existing.id; existing.jp = rawJ; if(note) existing.n = note; }
+else { pid = uid(); items('phrases').push({id:pid, t:translated, r:(lang==='ko'?hangulToRomaji(translated):''), jp:rawJ, n:note, ex:'', exJp:'', cat:inferCategory(translated, rawJ)||'日常会話'}); }
+const addedVocab = [];
+analysis.words.forEach(function(w){
+if(!items('vocab').some(x=>x.w===w.w)){
+const vid = uid();
+items('vocab').push({id:vid, w:w.w, r:w.r, pos:w.pos, m:w.m, ex:w.ex, exJp:w.exJp, cat:'日常会話'});
+addedVocab.push({kind:'vocab', id:vid, prev:null});
+}
+});
+lastSmartBatch = {lang:lang, items:[{kind:'phrases', id:pid, prev:null}].concat(addedVocab)};
+saveStore(); render();
+const entry = {t:translated, w:translated, jp:rawJ, m:rawJ, r:(lang==='ko'?hangulToRomaji(translated):''), cat:'日常会話', pos:'表現', ex:'', exJp:''};
+renderSmartResults([{status:status, id:pid, kind:'phrases', entry:entry, meaningKnown:true, fromJp:rawJ, analysis:note, addedVocabCount:addedVocab.length}], lastSmartBatch);
+const card = document.getElementById('smart-card');
+if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+return;
+}
+}
+}
 /* 長文は文法・単語解説＋しっかりした日本語訳で追加する */
 if(rawList.length===1 && typeof rawList[0]==='string'){
 const raw0 = rawList[0].trim();
