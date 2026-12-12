@@ -683,7 +683,7 @@ function sortItems(kind, arr){
   const mode = sortMode[kind] || 'new';
   const key = kind==='phrases' ? 't' : (kind==='vocab' ? 'w' : 'title');
   const out = arr.slice();
-  if(mode==='old') out.reverse();
+  if(mode==='new') out.reverse();
   else if(mode==='alpha') out.sort((a,b)=> String(a[key]||'').localeCompare(String(b[key]||''), lang==='ko'?'ko':'en'));
   else if(mode==='unlearned'){
     const pre = kind==='phrases' ? '-ph-' : '-vc-';
@@ -1018,16 +1018,17 @@ function grammarForm(){
   return formShell('grammar', '文法ノートを追加', fields);
 }
 function submitItem(kind){
+  let addedCat = 'all';
   if(kind==='phrases'){
     const t=val('pf-t'), jp=val('pf-jp');
     if(!t || !jp){ formError('フレーズ本文と意味（日本語）は必須です。'); return; }
-    const data={t:t, r:(lang==='en'?'':val('pf-r')), jp:jp, n:val('pf-n'), cat:val('pf-cat')||'未分類'};
+    const data={t:t, r:(lang==='en'?'':val('pf-r')), jp:jp, n:val('pf-n'), cat:val('pf-cat')||'未分類'}; addedCat=data.cat;
     if(editing && editing.kind==='phrases'){ Object.assign(findItem('phrases', editing.id), data); }
     else { items('phrases').push(Object.assign({id:uid()}, data)); }
   } else if(kind==='vocab'){
     const w=val('vf-w'), m=val('vf-m');
     if(!w || !m){ formError('単語と意味は必須です。'); return; }
-    const data={w:w, r:(lang==='en'?'':val('vf-r')), pos:val('vf-pos')||'その他', m:m, ex:val('vf-ex'), exJp:val('vf-exjp'), cat:val('vf-cat')||'未分類'};
+    const data={w:w, r:(lang==='en'?'':val('vf-r')), pos:val('vf-pos')||'その他', m:m, ex:val('vf-ex'), exJp:val('vf-exjp'), cat:val('vf-cat')||'未分類'}; addedCat=data.cat;
     if(editing && editing.kind==='vocab'){ Object.assign(findItem('vocab', editing.id), data); }
     else { items('vocab').push(Object.assign({id:uid()}, data)); }
   } else if(kind==='grammar'){
@@ -1041,8 +1042,11 @@ function submitItem(kind){
     if(editing && editing.kind==='grammar'){ Object.assign(findItem('grammar', editing.id), data); }
     else { items('grammar').push(Object.assign({id:uid()}, data)); }
   }
+  const wasEditing = !!editing;
   editing=null; pendingDelete=null; formOpen[kind]=false;
-  saveStore(); render();
+  saveStore();
+  if(!wasEditing && (kind==='phrases' || kind==='vocab')){ viewAdded(kind, addedCat); return; }
+  render();
 }
 function startEdit(kind, id){
   editing={kind:kind, id:id}; pendingDelete=null; formOpen[kind]=true;
@@ -2163,7 +2167,7 @@ function smartAddOne(raw, pasted){
     const notes = [];
     if(res.fromJp) notes.push('日本語「'+res.fromJp+'」から自動変換');
     if(pasted && pasted.example) notes.push(pasted.example);
-    items('phrases').push({ id:id, t:e.t, r:e.r||'', jp:e.jp, n: notes.join('\n'), cat:e.cat||'日常会話' });
+    items('phrases').push({ id:id, t:e.t, r:e.r||'', jp:e.jp, n: notes.join('\n'), ex:e.ex||'', exJp:e.exJp||'', cat:e.cat||'日常会話' });
   } else {
     items('vocab').push({ id:id, w:e.w, r:e.r||'', pos:e.pos||'名詞', m:e.m||e.jp, ex:e.ex||'', exJp:e.exJp||'', cat:e.cat||'その他' });
   }
@@ -2206,11 +2210,21 @@ function renderSmartResults(results, batch){
   });
   if(done.length){
     const firstKind = done[0].kind;
-    h += '<div class="smart-actions"><button class="smart-view" onclick="setTab(\''+firstKind+'\')">追加した一覧を見る</button>'
+    h += '<div class="smart-actions"><button class="smart-view" onclick="viewAdded(\''+firstKind+'\',\''+escapeAttr(done[0].entry.cat||'その他')+'\')">追加した一覧を見る</button>'
       + '<button class="smart-undo" onclick="undoSmartBatch()">'+(updated.length?'今の追加・更新を取り消す':'今の追加を取り消す')+'</button></div>';
   }
   box.innerHTML = h;
   box.classList.remove('hidden');
+}
+function viewAdded(kind, cat){
+  tab = kind;
+  catFilter[kind] = cat || 'all';
+  learnFilter[kind] = 'all';
+  showCount[kind] = PAGE;
+  const si = document.getElementById('search'); if(si) si.value = '';
+  render();
+  const c = document.getElementById('content');
+  if(c) c.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function runSmartAdd(rawList){
   const results = rawList.map(function(item){
