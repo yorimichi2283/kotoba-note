@@ -1353,7 +1353,7 @@ function renderGrammar(){
     if(g.ex && g.ex.length){
       html += '<ul class="ex-list">';
       g.ex.forEach(e=>{
-        html += '<li><div><div class="ex-target">'+escapeHtml(e.t)+'</div>'+(e.jp?'<div class="ex-jp">'+escapeHtml(e.jp)+'</div>':'')+'</div><button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(e.t)+'">🔊</button></li>';
+        html += '<li><div><div class="ex-target">'+escapeHtml(e.t)+'</div>'+(e.jp?'<div class="ex-jp">'+escapeHtml(e.jp)+'</div>':'')+'</div>+koReadingTips(e.t)<button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(e.t)+'">🔊</button></li>';
       });
       html += '</ul>';
     }
