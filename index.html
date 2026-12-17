@@ -1297,7 +1297,7 @@ function phraseCardHtml(p){
     + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
     + koReadingTips(p.t)
-    + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')
+    + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+exReadingHtml(p.ex)+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')
     + '<div class="item-actions" style="margin-top:8px"><button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
     + itemActions('phrases', p.id)
     + '</div>'
@@ -1351,7 +1351,7 @@ function vocabCardHtml(v){
     + (lang!=='en' && v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
     + '<div class="vocab-mean">'+escapeHtml(v.m)+'</div>'
     + koReadingTips(v.w)
-    + (v.ex?'<div class="vocab-ex"><b>'+escapeHtml(v.ex)+'</b>'+(v.exJp?'<br>'+escapeHtml(v.exJp):'')+'</div>':'')
+    + (v.ex?'<div class="vocab-ex"><b>'+escapeHtml(v.ex)+'</b>'+exReadingHtml(v.ex)+(v.exJp?'<br>'+escapeHtml(v.exJp):'')+'</div>':'')
     + '<div style="display:flex;gap:6px;margin-top:10px;align-items:center"><button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(v.w)+'">🔊</button>'
     + '<button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
     + itemActions('vocab', v.id)
@@ -1419,7 +1419,7 @@ function renderGrammar(){
     if(g.ex && g.ex.length){
       html += '<ul class="ex-list">';
       g.ex.forEach(e=>{
-        html += '<li><div><div class="ex-target">'+escapeHtml(e.t)+'</div>'+(e.jp?'<div class="ex-jp">'+escapeHtml(e.jp)+'</div>':'')+'</div>+koReadingTips(e.t)<button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(e.t)+'">🔊</button></li>';
+        html += '<li><div><div class="ex-target">'+escapeHtml(e.t)+'</div>'+exReadingHtml(e.t)+(e.jp?'<div class="ex-jp">'+escapeHtml(e.jp)+'</div>':'')+'</div>+koReadingTips(e.t)<button class="icon-btn" style="width:38px;height:38px;font-size:15px" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(e.t)+'">🔊</button></li>';
       });
       html += '</ul>';
     }
@@ -1799,7 +1799,7 @@ function renderReviewSession(){
       + '<div class="flash-target">'+escapeHtml(d.target)+'</div>'
       + (d.reading ? '<div class="flash-reading">'+escapeHtml(d.reading)+'</div>' : '')
       + '<div class="flash-mean">'+escapeHtml(d.mean)+'</div>'
-      + (d.ex ? '<div class="flash-ex">例文：<b>'+escapeHtml(d.ex)+'</b>'+(d.exJp?' — '+escapeHtml(d.exJp):'')+'</div>' : '')
+      + (d.ex ? '<div class="flash-ex">例文：<b>'+escapeHtml(d.ex)+'</b>'+exReadingHtml(d.ex)+(d.exJp?'<br>'+escapeHtml(d.exJp):'')+'</div>' : '')
       + (d.note ? '<div class="flash-note">'+escapeHtml(d.note)+'</div>' : '')
       + '<div class="flash-audio"><button class="icon-btn" aria-label="読み上げ" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(d.target)+'">🔊</button>'
       + '<button class="icon-btn" style="font-size:12px;font-weight:800" aria-label="ゆっくり読み上げ" onclick="speakSlow(this.dataset.t)" data-t="'+escapeAttr(d.target)+'">遅く</button></div>'
@@ -1961,7 +1961,7 @@ function renderQuiz(){
     html += '<button data-correct="'+correct+'" onclick="answerQuiz(this, '+correct+')">'+escapeHtml(o.m)+'</button>';
   });
   html += '</div><div class="quiz-foot"><span id="quiz-score">スコア：'+qs.score+' / '+qs.total+'</span><button id="quiz-next" class="btn-primary hidden" onclick="newQuiz();render()">次の問題 →</button></div>'
-    + (qs.item.ex?'<p style="font-size:13px;color:var(--muted);margin:12px 0 0">例文：<b style="color:var(--text)">'+escapeHtml(qs.item.ex)+'</b>'+(qs.item.exJp?' — '+escapeHtml(qs.item.exJp):'')+'</p>':'')
+    + (qs.item.ex?'<p style="font-size:13px;color:var(--muted);margin:12px 0 0">例文：<b style="color:var(--text)">'+escapeHtml(qs.item.ex)+'</b>'+exReadingHtml(qs.item.ex)+(qs.item.exJp?'<br>'+escapeHtml(qs.item.exJp):'')+'</p>':'')
     + '</div>';
   return html;
 }
@@ -2374,6 +2374,41 @@ function hangulToRomaji(text){
     else { out += ch; }
   }
   return out;
+}
+
+function hangulToKana(text){
+  const CHO=['グ','ッ','ヌ','ドゥ','ッ','ル','ム','ブ','ッ','ス','ッ','','ジュ','ッ','チュ','ク','トゥ','プ','フ'];
+  const JUNG=['ア','エ','ヤ','イェ','オ','エ','ヨ','イェ','オ','ワ','ウェ','ウェ','ヨ','ウ','ウォ','ウェ','ウィ','ユ','ウ','ウィ','イ'];
+  const JONG=['','ク','ク','ク','ン','ン','ン','ッ','ル','ク','ム','ル','ル','ル','プ','ル','ム','プ','ッ','ッ','ッ','ン','ッ','ッ','ク','ッ','プ','ッ'];
+  const syl=[];
+  for(const ch of String(text||'')){
+    const code=ch.charCodeAt(0);
+    if(code>=0xAC00&&code<=0xD7A3){const n=code-0xAC00;syl.push({cho:Math.floor(n/588),jung:Math.floor((n%588)/28),jong:n%28});}
+    else syl.push({raw:ch});
+  }
+  let out='';
+  for(let i=0;i<syl.length;i++){
+    const a=syl[i];
+    if(a.raw!==undefined){out+=a.raw;continue;}
+    let cho=a.cho, jong=a.jong;
+    const prev=syl[i-1];
+    if(prev&&prev.jong&&cho===11){
+      const pj=prev.jong;
+      if([1,2,24].indexOf(pj)>=0) cho=15; else if(pj===4||pj===5||pj===6) cho=2;
+      else if([7,19,20,22,23,25,27].indexOf(pj)>=0) cho=9;
+      else if(pj===8) cho=5; else if(pj===16) cho=6;
+      else if([17,26].indexOf(pj)>=0) cho=7; else if(pj===21) cho=11;
+    }
+    const next=syl[i+1];
+    if(jong&&next&&next.cho===11&&[1,4,7,8,16,17,19,22,24,26].indexOf(jong)>=0) jong=0;
+    const base=(cho===11?'':CHO[cho].replace(/ッ$/,''))+JUNG[a.jung];
+    out+=base+(jong?JONG[jong]:'');
+  }
+  return out.replace(/ッッ/g,'ッ');
+}
+function exReadingHtml(ex){
+  if(lang!=='ko'||!ex||!/[\uAC00-\uD7A3]/.test(ex)) return '';
+  return '<br><span style="color:#b42318;font-size:13px">'+escapeHtml(hangulToKana(ex))+'</span>';
 }
 function inferPosEn(w){
   const s = w.toLowerCase();
