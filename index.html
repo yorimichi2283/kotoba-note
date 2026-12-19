@@ -1324,7 +1324,7 @@ function renderPhrases(){
   if(!list.length){ html += emptyState('この条件ではフレーズがありません', 'カテゴリーや「覚えた」絞り込み、検索ワードを変えてみてください。'); return html; }
   // カテゴリー順に並べてグループ表示（すべて表示のとき）
   let ordered = list;
-  if(catFilter.phrases==='all'){
+  if(catFilter.phrases==='all' && sortMode.phrases!=='new' && sortMode.phrases!=='old'){
     ordered = [];
     CATEGORIES.forEach(c=>{ list.filter(p=>itemCat(p)===c).forEach(p=>ordered.push(p)); });
   }
@@ -1333,7 +1333,7 @@ function renderPhrases(){
   html += '<div class="phrase-list">';
   shown.forEach(p=>{
     const c = itemCat(p);
-    if(catFilter.phrases==='all' && c!==lastCat){
+    if(catFilter.phrases==='all' && sortMode.phrases!=='new' && sortMode.phrases!=='old' && c!==lastCat){
       if(lastCat!==null) html += '</div><div class="phrase-list">';
       html += groupHeadHtml('phrases', c, list.filter(x=>itemCat(x)===c));
       lastCat = c;
@@ -1375,12 +1375,12 @@ function renderVocab(){
   list = sortItems('vocab', list);
   if(!list.length){ html += emptyState('この条件では単語がありません', 'カテゴリーや「覚えた」絞り込み、検索ワードを変えてみてください。'); return html; }
   let ordered = list;
-  if(catFilter.vocab==='all'){
+  if(catFilter.vocab==='all' && sortMode.vocab!=='new' && sortMode.vocab!=='old'){
     ordered = [];
     CATEGORIES.forEach(c=>{ list.filter(v=>itemCat(v)===c).forEach(v=>ordered.push(v)); });
   }
   const shownV = ordered.slice(0, showCount.vocab);
-  if(catFilter.vocab==='all'){
+  if(catFilter.vocab==='all' && sortMode.vocab!=='new' && sortMode.vocab!=='old'){
     let lastCat = null;
     shownV.forEach(v=>{
       const c = itemCat(v);
