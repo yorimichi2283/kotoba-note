@@ -1,5 +1,5 @@
 /* ことばノート Service Worker */
-const CACHE = 'kotoba-note-v30';
+const CACHE = 'kotoba-note-v31';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_URL = new URL('./', self.location.href).href;
 const CORE_PATHS = [
@@ -17,7 +17,9 @@ self.addEventListener('install', function (e) {
     caches.open(CACHE).then(function (cache) {
       return Promise.all(CORE_PATHS.map(function (p) {
         const url = new URL(p, self.location.href).href;
-        return cache.add(url).catch(function () { /* 取れないものは無視 */ });
+        return fetch(url, { cache: 'no-store' }).then(function (res) {
+          if (res && res.ok) return cache.put(url, res);
+        }).catch(function () { /* 取れないものは無視 */ });
       }));
     }).then(function () { return self.skipWaiting(); })
   );
