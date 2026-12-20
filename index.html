@@ -782,6 +782,30 @@ localStorage.setItem(KEY, JSON.stringify(store));
 })();
 </script>
 <script>
+/* seed: 韓国語フレーズ3件＋5W1H追加10件 2026-12-20 */
+(function(){
+try{
+var KEY='kotoba-note-v1';
+var raw=localStorage.getItem(KEY); if(!raw) return;
+var store=JSON.parse(raw); if(!store||!store.ko||store.seededKo5w1h20261220) return;
+if(!Array.isArray(store.ko.phrases)) store.ko.phrases=[];
+if(!Array.isArray(store.ko.vocab)) store.ko.vocab=[];
+var phrases=[["그때 영상 찍을 수 있겠다 ㅋㅋ", "その時、動画撮れそうだね笑", "クッテ ヨンサン チグル ス イッケッタ", "日常会話", "그때 영상 찍을 수 있겠다 ㅋㅋ 기대돼요!", "その時、動画撮れそうだね笑 楽しみです！", "・그때（クッテ）＝その時\n・영상（ヨンサン）＝動画・映像\n・찍을 수 있겠다（チグル ス イッケッタ）＝撮れそうだ（찍다＋ㄹ 수 있다＋겠다、タメ口）"], ["일본 어디에 가고 싶어요?", "日本のどこに行きたいですか？", "イルボン オディエ カゴ シポヨ", "旅行", "일본 어디에 가고 싶어요? 오사카요?", "日本のどこに行きたいですか？大阪ですか？", "・일본（イルボン）＝日本\n・어디（オディ）＝どこ\n・에（エ）＝〜に\n・가고 싶어요（カゴ シポヨ）＝行きたいです（가다＋고 싶다）"], ["일본 어디 가고 싶어?", "日本のどこに行きたい？", "イルボン オディ カゴ シポ", "旅行", "일본 어디 가고 싶어? 도쿄?", "日本のどこに行きたい？東京？", "・일본（イルボン）＝日本\n・어디（オディ）＝どこ\n・가고 싶어（カゴ シポ）＝行きたい（タメ口）※丁寧形は 일본 어디에 가고 싶어요?"]];
+phrases.forEach(function(e,i){
+var exists=store.ko.phrases.some(function(x){return String(x.t||'').trim()===e[0];});
+if(!exists) store.ko.phrases.push({id:'seed-ko20261220b-p-'+i,t:e[0],r:e[2],jp:e[1],n:e[6],ex:e[4],exJp:e[5],cat:e[3]});
+});
+var vocab=[["몇 시", "ミョッ シ", "疑問詞", "何時（What time）※몇＋時、時刻を聞く", "몇 시에 만나요?", "何時に会いますか？", "疑問詞（5W1H）"], ["몇 살", "ミョッ サル", "疑問詞", "何歳（How old）※몇＋歳、年齢を聞く", "몇 살이에요?", "何歳ですか？", "疑問詞（5W1H）"], ["어디서", "オディソ", "疑問詞", "どこで（Where）※어디＋서、場所で動作する時に使う。어디에서の短縮形", "어디서 만날까요?", "どこで会いましょうか？", "疑問詞（5W1H）"], ["언제부터", "オンジェブト", "疑問詞", "いつから（Since when）※언제＋부터（〜から）", "언제부터 한국어를 공부했어요?", "いつから韓国語を勉強しましたか？", "疑問詞（5W1H）"], ["언제까지", "オンジェッカジ", "疑問詞", "いつまで（Until when）※언제＋까지（〜まで）", "언제까지 일본에 있어요?", "いつまで日本にいますか？", "疑問詞（5W1H）"], ["몇 명", "ミョッ ミョン", "疑問詞", "何人（How many people）※몇＋명（人の数え方）", "몇 명이에요?", "何人ですか？", "疑問詞（5W1H）"], ["몇 번", "ミョッ ポン", "疑問詞", "何回・何番（How many times / What number）※몇＋번（回・番）", "한국에 몇 번 갔어요?", "韓国に何回行きましたか？", "疑問詞（5W1H）"], ["몇 개", "ミョッ ケ", "疑問詞", "いくつ（How many things）※몇＋개（物の数え方）", "몇 개 필요해요?", "いくつ必要ですか？", "疑問詞（5W1H）"], ["누구랑", "ヌグラン", "疑問詞", "誰と（With whom）※누구＋랑（〜と、カジュアル）", "누구랑 가요?", "誰と行きますか？", "疑問詞（5W1H）"], ["어디로", "オディロ", "疑問詞", "どこへ（Where to）※어디＋로（方向・行き先）", "어디로 가요?", "どこへ行きますか？", "疑問詞（5W1H）"]];
+vocab.forEach(function(e,i){
+var exists=store.ko.vocab.some(function(x){return String(x.w||'').trim()===e[0];});
+if(!exists) store.ko.vocab.push({id:'seed-ko20261220b-v-'+i,w:e[0],r:e[1],pos:e[2],m:e[3],ex:e[4],exJp:e[5],cat:e[6]});
+});
+store.seededKo5w1h20261220=true;
+localStorage.setItem(KEY, JSON.stringify(store));
+}catch(e){}
+})();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
