@@ -408,8 +408,6 @@
   .num-ex button:active{transform:scale(.97)}
   .num-ex button small{color:var(--muted);font-weight:700;font-size:11.5px;margin-left:5px}
 
-.shadow-hidden{filter:blur(9px);user-select:none;pointer-events:none}
-.shadow-btn{margin-top:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);font-weight:800;cursor:pointer}
 .swap-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .swap-box summary{font-weight:800;cursor:pointer}
 .today-guide{margin-top:12px;padding:12px;border-radius:12px;background:rgba(127,127,127,.12);font-size:14px;line-height:1.7}
@@ -913,8 +911,31 @@ try{
   }
 }catch(e){}
 const learned = new Set(store.learned);
+/* 「覚えた」と復習（SRS）も、本体データとは別キー kotoba-note-progress-v1 に
+   テキストキー（言語|種別|テキスト）で二重保存する。本体保存の失敗（容量等）や
+   本体消失後の再シード、シード項目のid再生成があっても進捗が消えないようにするため。
+   本体と別キーのどちらが新しいかは progressTs で判定し、新しい方を採用する。 */
+const PROGRESS_KEY = 'kotoba-note-progress-v1';
+let progressReady = false; /* 起動時の復元が終わるまで別キーを上書きしない */
+function progressSnapshot(){
+  const learnedT = [], srsT = {};
+  ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
+    const pre = l + (kind==='phrases' ? '-ph-' : '-vc-');
+    (store[l][kind]||[]).forEach(function(it){
+      const tk = tripKeyOf(l, kind, it);
+      if(learned.has(pre+it.id)) learnedT.push(tk);
+      if(store.srs[pre+it.id]) srsT[tk] = store.srs[pre+it.id];
+    });
+  }); });
+  return { ts: store.progressTs||0, learned: learnedT, srs: srsT };
+}
+function saveProgress(){ try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressSnapshot())); }catch(e){} }
 function saveStore(){
   store.learned = Array.from(learned);
+  if(progressReady){
+    store.progressTs = Date.now();
+    saveProgress(); /* 本体より先に別キーを書く（本体保存が失敗しても進捗は残る） */
+  }
   try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
 }
 /* 「✈ 次の旅行に使う」は本体データとは別キーで保持する。
@@ -957,6 +978,30 @@ function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1000
     store[l][k].forEach(function(it){ if(!it.id || seen.has(it.id)){ it.id=uid(); fixed=true; } seen.add(it.id); });
   }); });
   if(fixed) saveStore();
+})();
+/* 進捗の復元：別キー（kotoba-note-progress-v1）の方が本体より新しければ、
+   テキストキーから「覚えた」とSRSを現在の項目idに付け替えて復元する。
+   本体が消えて再シードされた場合や、本体保存だけ失敗していた場合に効く。 */
+(function(){
+  let prog = null;
+  try{ const _pr = localStorage.getItem(PROGRESS_KEY); if(_pr) prog = JSON.parse(_pr); }catch(e){}
+  if(prog && (prog.ts||0) > (store.progressTs||0)){
+    const learnedT = new Set(prog.learned||[]);
+    const srsT = (prog.srs && typeof prog.srs==='object') ? prog.srs : {};
+    learned.clear();
+    store.srs = {};
+    ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
+      const pre = l + (kind==='phrases' ? '-ph-' : '-vc-');
+      (store[l][kind]||[]).forEach(function(it){
+        const tk = tripKeyOf(l, kind, it);
+        if(learnedT.has(tk)) learned.add(pre+it.id);
+        if(srsT[tk]) store.srs[pre+it.id] = srsT[tk];
+      });
+    }); });
+    store.progressTs = prog.ts;
+  }
+  progressReady = true;
+  saveStore(); /* 本体と別キーを同期する（初回は現状の進捗を別キーへ移行） */
 })();
 /* どの項目にも紐づかない「覚えた」・復習記録（id付与前の残り）を掃除する */
 (function(){
@@ -1370,8 +1415,8 @@ function cancelEdit(){ if(editing) formOpen[editing.kind]=false; editing=null; r
 function askDelete(kind, id){ pendingDelete={kind:kind, id:id}; render(); }
 function cancelDelete(){ pendingDelete=null; render(); }
 function doDelete(kind, id){
-  store[lang][kind] = items(kind).filter(x=>x.id!==id);
   const _del = items(kind).find(x=>x.id===id);
+  store[lang][kind] = items(kind).filter(x=>x.id!==id);
   if(_del){ tripSet.delete(tripKeyOf(lang, kind, _del)); saveTripSet(); }
   learned.delete(lang+(kind==='phrases'?'-ph-':'-vc-')+id);
   delete store.srs[lang+(kind==='phrases'?'-ph-':'-vc-')+id];
@@ -1448,18 +1493,16 @@ const uniq=[...new Set(tips)].slice(0,3);
 return '<div class="ko-tip">読み方のコツ：'+escapeHtml(uniq.join('／'))+'</div>';
 }
 
-function toggleShadow(btn){ var card=btn.closest('article'); if(!card)return; var t=card.querySelector('.shadow-target'); if(!t)return; var hidden=t.classList.toggle('shadow-hidden'); btn.textContent=hidden?'👁 タップで表示する':'🙈 隠して聞いて真似る'; }
 function phraseCardHtml(p){
   const key = lang+'-ph-'+p.id;
   const done = learned.has(key);
   return '<article class="phrase"><div class="phrase-main">'
     + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pos">'+escapeHtml(itemCat(p))+'</span><span class="phrase-jp">'+escapeHtml(p.jp)+'</span></div>'
-    + '<div class="shadow-target"><div class="phrase-target">'+escapeHtml(p.t)+'</div>'
+    + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
     + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
     + koReadingTips(p.t)
-    + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+exReadingHtml(p.ex)+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')+'</div>'
-    + '<button class="shadow-btn" onclick="toggleShadow(this)">🙈 隠して聞いて真似る</button>'
+    + (p.ex?'<div class="vocab-ex"><b>'+escapeHtml(p.ex)+'</b>'+exReadingHtml(p.ex)+(p.exJp?'<br>'+escapeHtml(p.exJp):'')+'</div>':'')
     + '<div class="item-actions" style="margin-top:8px"><button class="check-btn '+(done?'done':'')+'" onclick="toggleLearned(\''+key+'\', this)">'+(done?'✓ 覚えた':'覚えたにする')+'</button><span class="srs-chip-slot">'+srsChipHtml(key)+'</span></div>'
     + itemActions('phrases', p.id)
     + '</div>'
