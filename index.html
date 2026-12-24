@@ -408,6 +408,16 @@
   .num-ex button:active{transform:scale(.97)}
   .num-ex button small{color:var(--muted);font-weight:700;font-size:11.5px;margin-left:5px}
 
+.bookmark-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 12px}
+.bookmark-bar .bm-jump{background:#f79009;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;min-height:42px}
+.bookmark-bar .bm-jump:active{transform:scale(.97)}
+.bookmark-bar .bm-where{font-size:13px;color:var(--muted);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.bookmark-bar .bm-hint{font-size:13px;color:var(--muted);font-weight:600}
+.bookmark-btn.on{background:#f79009;color:#fff;border-color:#f79009}
+.phrase.bookmarked,.vocab.bookmarked,.grammar-card.bookmarked{border-color:#f79009;box-shadow:0 0 0 2px #f79009;background:rgba(247,144,9,.08)}
+.bm-badge{display:inline-block;background:#f79009;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+@keyframes bmflash{0%{box-shadow:0 0 0 4px #f79009}100%{box-shadow:0 0 0 2px #f79009}}
+.bm-flash{animation:bmflash 1.2s ease-out}
 .swap-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .swap-box summary{font-weight:800;cursor:pointer}
 .today-guide{margin-top:12px;padding:12px;border-radius:12px;background:rgba(127,127,127,.12);font-size:14px;line-height:1.7}
@@ -441,6 +451,8 @@
     <button data-tab="quiz" onclick="setTab('quiz')">クイズ</button>
     <button data-tab="review" onclick="setTab('review')">🔁 復習<span class="tab-badge hidden" id="review-badge">0</span></button>
   </nav>
+
+  <div class="bookmark-bar" id="bookmark-bar"></div>
 
   <section class="hero">
     <div class="stats">
@@ -961,6 +973,74 @@ function saveTripSet(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(Array
   }); });
   if(migrated) saveTripSet();
 })();
+/* 「📌 付箋」は1つだけ。本体データとは別キー kotoba-note-bookmark-v1 に
+   テキストキー（言語|種別|テキスト）で保持するので、アップデート・シード再注入・
+   本体保存の失敗でも消えない。新たに付けると前の付箋は自動で外れる。 */
+const BOOKMARK_KEY = 'kotoba-note-bookmark-v1';
+function bookmarkKeyOf(l, kind, it){ return l+'|'+kind+'|'+String((it&&(it.t||it.w||it.title))||'').trim().toLowerCase(); }
+function bookmarkTextOf(it){ return String((it&&(it.t||it.w||it.title))||''); }
+let bookmark = null; /* {lang, kind, key, text} */
+try{
+  const _bm = localStorage.getItem(BOOKMARK_KEY);
+  if(_bm){ const _p = JSON.parse(_bm); if(_p && _p.lang && _p.kind && _p.key) bookmark = _p; }
+}catch(e){}
+function saveBookmark(){
+  try{
+    if(bookmark) localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmark));
+    else localStorage.removeItem(BOOKMARK_KEY);
+  }catch(e){}
+}
+function isBookmarked(kind, it){ return !!(bookmark && bookmark.lang===lang && bookmark.kind===kind && bookmark.key===bookmarkKeyOf(lang, kind, it)); }
+function toggleBookmark(kind, id){
+  const it = items(kind).find(x=>x.id===id);
+  if(!it) return;
+  const k = bookmarkKeyOf(lang, kind, it);
+  if(bookmark && bookmark.key===k) bookmark = null; /* 同じカードをもう一度押すと外れる */
+  else bookmark = { lang:lang, kind:kind, key:k, text:bookmarkTextOf(it) }; /* 付け替え：前の付箋は消える */
+  saveBookmark();
+  render();
+}
+function bookmarkBtnHtml(kind, id){
+  const it = items(kind).find(x=>x.id===id);
+  const on = !!(it && isBookmarked(kind, it));
+  return '<button class="mini-btn bookmark-btn'+(on?' on':'')+'" onclick="toggleBookmark(\''+kind+'\',\''+id+'\')">'+(on?'📌 付箋ここ':'📌 付箋')+'</button>';
+}
+function updateBookmarkBar(){
+  const bar = document.getElementById('bookmark-bar');
+  if(!bar) return;
+  if(!bookmark){
+    bar.innerHTML = '<span class="bm-hint">📌 カードの「付箋」ボタンで、続きを読む場所に付箋を付けられます（1つだけ・付け替え式）</span>';
+    return;
+  }
+  const kindLabel = bookmark.kind==='phrases' ? 'フレーズ' : (bookmark.kind==='vocab' ? '単語' : '文法');
+  const langLabel = bookmark.lang==='en' ? '英語' : '韓国語';
+  const text = String(bookmark.text||'');
+  const preview = text.length>40 ? text.slice(0,40)+'…' : text;
+  bar.innerHTML = '<button class="bm-jump" onclick="jumpToBookmark()">📌 付箋へ飛ぶ</button>'
+    + '<span class="bm-where">'+escapeHtml(langLabel+'・'+kindLabel+'：'+preview)+'</span>';
+}
+function jumpToBookmark(){
+  if(!bookmark) return;
+  const bm = bookmark;
+  const exists = (store[bm.lang] && store[bm.lang][bm.kind] || []).some(it=>bookmarkKeyOf(bm.lang, bm.kind, it)===bm.key);
+  if(!exists){ bookmark = null; saveBookmark(); render(); return; }
+  if(lang!==bm.lang) setLang(bm.lang);
+  tab = bm.kind; editing = null; pendingDelete = null;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  if(bm.kind==='phrases' || bm.kind==='vocab'){ catFilter[bm.kind]='all'; learnFilter[bm.kind]='all'; }
+  if(sortMode[bm.kind]==='alpha' || sortMode[bm.kind]==='unlearned') sortMode[bm.kind]='new';
+  const si = document.getElementById('search'); if(si) si.value = '';
+  const ordered = sortItems(bm.kind, items(bm.kind));
+  const idx = ordered.findIndex(it=>bookmarkKeyOf(bm.lang, bm.kind, it)===bm.key);
+  showCount[bm.kind] = (idx>=0 ? idx : 0) + PAGE; /* 付箋のカード＋続きも表示する */
+  render();
+  const el = document.querySelector('[data-bookmark="1"]');
+  if(el){
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    el.classList.add('bm-flash');
+    setTimeout(function(){ el.classList.remove('bm-flash'); }, 1300);
+  }
+}
 /* 英語の読み方は使わないため、登録済み項目からも消去する */
 (function(){
   let cleared = false;
@@ -1418,6 +1498,7 @@ function doDelete(kind, id){
   const _del = items(kind).find(x=>x.id===id);
   store[lang][kind] = items(kind).filter(x=>x.id!==id);
   if(_del){ tripSet.delete(tripKeyOf(lang, kind, _del)); saveTripSet(); }
+  if(_del && bookmark && bookmark.key===bookmarkKeyOf(lang, kind, _del)){ bookmark = null; saveBookmark(); }
   learned.delete(lang+(kind==='phrases'?'-ph-':'-vc-')+id);
   delete store.srs[lang+(kind==='phrases'?'-ph-':'-vc-')+id];
   if(editing && editing.kind===kind && editing.id===id) editing=null;
@@ -1446,6 +1527,7 @@ function itemActions(kind, id){
       + '<button class="mini-btn" onclick="cancelDelete()">やめる</button></div>';
   }
   return '<div class="item-actions">'
+    + bookmarkBtnHtml(kind, id)
     + tripBtnHtml(kind, id)
     + '<button class="mini-btn" onclick="startEdit(\''+kind+'\',\''+id+'\')">✏️ 編集</button>'
     + '<button class="mini-btn danger" onclick="askDelete(\''+kind+'\',\''+id+'\')">🗑 削除</button></div>';
@@ -1496,8 +1578,9 @@ return '<div class="ko-tip">読み方のコツ：'+escapeHtml(uniq.join('／'))+
 function phraseCardHtml(p){
   const key = lang+'-ph-'+p.id;
   const done = learned.has(key);
-  return '<article class="phrase"><div class="phrase-main">'
-    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pos">'+escapeHtml(itemCat(p))+'</span><span class="phrase-jp">'+escapeHtml(p.jp)+'</span></div>'
+  const bm = isBookmarked('phrases', p);
+  return '<article class="phrase'+(bm?' bookmarked':'')+'"'+(bm?' data-bookmark="1"':'')+'><div class="phrase-main">'
+    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+(bm?'<span class="bm-badge">📌 付箋</span>':'')+'<span class="pos">'+escapeHtml(itemCat(p))+'</span><span class="phrase-jp">'+escapeHtml(p.jp)+'</span></div>'
     + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
     + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
@@ -1552,7 +1635,8 @@ function renderPhrases(){
 function vocabCardHtml(v){
   const key = lang+'-vc-'+v.id;
   const done = learned.has(key);
-  return '<article class="vocab"><div class="vocab-top"><div><div class="vocab-word">'+escapeHtml(v.w)+'</div>'
+  const bm = isBookmarked('vocab', v);
+  return '<article class="vocab'+(bm?' bookmarked':'')+'"'+(bm?' data-bookmark="1"':'')+'><div class="vocab-top"><div>'+(bm?'<span class="bm-badge">📌 付箋</span> ':'')+'<div class="vocab-word">'+escapeHtml(v.w)+'</div>'
     + (lang!=='en' && v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
     + '<div class="vocab-mean">'+escapeHtml(v.m)+'</div>'
     + koReadingTips(v.w)
@@ -1633,7 +1717,8 @@ function renderGrammar(){
   if(!list.length){ html += emptyState('該当する文法ノートがありません', '検索ワードを変えてみてください。'); return html; }
   const shownG = list.slice(0, showCount.grammar);
   shownG.forEach(g=>{
-    html += '<article class="grammar-card"><span class="level">'+escapeHtml(g.level||'基礎')+'</span><h4>'+escapeHtml(g.title)+'</h4>'
+    const bmG = isBookmarked('grammar', g);
+    html += '<article class="grammar-card'+(bmG?' bookmarked':'')+'"'+(bmG?' data-bookmark="1"':'')+'>'+(bmG?'<span class="bm-badge">📌 付箋</span> ':'')+'<span class="level">'+escapeHtml(g.level||'基礎')+'</span><h4>'+escapeHtml(g.title)+'</h4>'
       + (g.pattern?'<div class="pattern">'+escapeHtml(g.pattern)+'</div>':'')
       + '<p>'+escapeHtml(g.body)+'</p>';
     if(g.ex && g.ex.length){
@@ -2201,6 +2286,7 @@ function render(){
   document.getElementById('stat-grammar').textContent = store[lang].grammar.length;
   document.getElementById('stat-pron').textContent = d.pronCells.length + d.pronTips.length + (lang==='ko' ? 1 : 0);
   renderProgress();
+  updateBookmarkBar();
   const c = document.getElementById('content');
   if(tab==='phrases') c.innerHTML = renderPhrases();
   else if(tab==='vocab') c.innerHTML = renderVocab();
