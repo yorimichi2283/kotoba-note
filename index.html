@@ -923,55 +923,200 @@ try{
   }
 }catch(e){}
 const learned = new Set(store.learned);
-/* 「覚えた」と復習（SRS）も、本体データとは別キー kotoba-note-progress-v1 に
-   テキストキー（言語|種別|テキスト）で二重保存する。本体保存の失敗（容量等）や
-   本体消失後の再シード、シード項目のid再生成があっても進捗が消えないようにするため。
-   本体と別キーのどちらが新しいかは progressTs で判定し、新しい方を採用する。 */
+/* 「覚えた」と復習（SRS）は、本体データとは別キー kotoba-note-progress-v1 にも
+   テキストキー（言語|種別|テキスト）で保存する。v38/v39 は全体スナップショットの
+   「新しい方を採用」方式だったため、空・古い状態のタブや起動時の同期保存が
+   別キーを上書きすると進捗が消えた。v40 からは項目ごとにマージ（和集合）し、
+   「覚えた」を外した操作だけ tombstone（removedAt / srsRemovedAt）の時刻で伝播する。
+   どちらか一方の全体上書きで消える経路は作らない。 */
 const PROGRESS_KEY = 'kotoba-note-progress-v1';
-let progressReady = false; /* 起動時の復元が終わるまで別キーを上書きしない */
-function progressSnapshot(){
-  const learnedT = [], srsT = {};
+let progressReady = false; /* 起動時のマージが終わるまで別キーを上書きしない */
+let progressState = { learnedAt:{}, removedAt:{}, srsAt:{}, srsRec:{}, srsRemovedAt:{}, orphanLearned:{}, orphanSrs:{} };
+function _maxTs(map, k, ts){ ts = Number(ts)||0; if(!(k in map) || ts > map[k]) map[k] = ts; }
+function _mergeProgressData(data, fallbackTs){
+  if(!data || typeof data!=='object') return;
+  const fb = Number(fallbackTs!=null ? fallbackTs : data.ts)||0;
+  if(Array.isArray(data.learned)) data.learned.forEach(function(tk){ _maxTs(progressState.learnedAt, tk, fb); });
+  ['learnedAt','removedAt','srsRemovedAt'].forEach(function(f){
+    const m = data[f]; if(m && typeof m==='object' && !Array.isArray(m))
+      Object.keys(m).forEach(function(tk){ _maxTs(progressState[f], tk, m[tk]); });
+  });
+  const srsAt = (data.srsAt && typeof data.srsAt==='object' && !Array.isArray(data.srsAt)) ? data.srsAt : {};
+  if(data.srs && typeof data.srs==='object' && !Array.isArray(data.srs)){
+    Object.keys(data.srs).forEach(function(tk){
+      const rec = data.srs[tk]; if(!rec || typeof rec!=='object') return;
+      const ts = Number(rec.updatedAt!=null ? rec.updatedAt : (srsAt[tk]!=null ? srsAt[tk] : fb))||0;
+      if(!(tk in progressState.srsAt) || ts >= progressState.srsAt[tk]){
+        progressState.srsAt[tk] = ts;
+        progressState.srsRec[tk] = Object.assign({}, rec);
+      }
+    });
+  }
+  if(Array.isArray(data.orphanLearned)) data.orphanLearned.forEach(function(k){ _maxTs(progressState.orphanLearned, k, fb); });
+  else if(data.orphanLearned && typeof data.orphanLearned==='object')
+    Object.keys(data.orphanLearned).forEach(function(k){ _maxTs(progressState.orphanLearned, k, data.orphanLearned[k]); });
+  if(data.orphanSrs && typeof data.orphanSrs==='object' && !Array.isArray(data.orphanSrs)){
+    Object.keys(data.orphanSrs).forEach(function(k){
+      const rec = data.orphanSrs[k]; if(!rec || typeof rec!=='object') return;
+      const cur = progressState.orphanSrs[k];
+      const ts = Number(rec.updatedAt)||0, curTs = cur ? (Number(cur.updatedAt)||0) : -1;
+      if(ts >= curTs) progressState.orphanSrs[k] = Object.assign({}, rec);
+    });
+  }
+}
+function _progressItemForIdKey(idKey){
+  const m = /^(en|ko)-(ph|vc)-(.+)$/.exec(String(idKey||''));
+  if(!m) return null;
+  const kind = m[2]==='ph' ? 'phrases' : 'vocab';
+  const it = (store[m[1]][kind]||[]).find(function(x){ return x.id===m[3]; });
+  return it ? { lang:m[1], kind:kind, it:it, tk:tripKeyOf(m[1], kind, it) } : null;
+}
+function _syncProgressFromMain(){
+  /* 本体にある「覚えた」/SRS を項目単位で取り込む（時刻不明の旧データは 0 として扱い、
+     tombstone の方が新しければ復活させない）。項目に紐づかない旧id分は orphan として保持する。 */
+  const valid = new Set();
   ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
     const pre = l + (kind==='phrases' ? '-ph-' : '-vc-');
     (store[l][kind]||[]).forEach(function(it){
-      const tk = tripKeyOf(l, kind, it);
-      if(learned.has(pre+it.id)) learnedT.push(tk);
-      if(store.srs[pre+it.id]) srsT[tk] = store.srs[pre+it.id];
+      const idKey = pre+it.id, tk = tripKeyOf(l, kind, it);
+      valid.add(idKey);
+      if(learned.has(idKey) && !(tk in progressState.learnedAt)) progressState.learnedAt[tk] = 0;
+      const rec = store.srs[idKey];
+      if(rec && !(tk in progressState.srsRec)){
+        progressState.srsRec[tk] = Object.assign({}, rec);
+        progressState.srsAt[tk] = Number(rec.updatedAt)||0;
+      }
+      /* orphan として保持していた分が項目に戻ったらテキストキーへ移す */
+      if(idKey in progressState.orphanLearned){
+        _maxTs(progressState.learnedAt, tk, progressState.orphanLearned[idKey]);
+        delete progressState.orphanLearned[idKey];
+      }
+      if(progressState.orphanSrs[idKey] && !(tk in progressState.srsRec)){
+        progressState.srsRec[tk] = progressState.orphanSrs[idKey];
+        progressState.srsAt[tk] = Number(progressState.orphanSrs[idKey].updatedAt)||0;
+        delete progressState.orphanSrs[idKey];
+      }
     });
   }); });
-  return { ts: store.progressTs||0, learned: learnedT, srs: srsT };
+  Array.from(learned).forEach(function(k){ if(!valid.has(k)) _maxTs(progressState.orphanLearned, k, 0); });
+  Object.keys(store.srs).forEach(function(k){
+    if(!valid.has(k) && !progressState.orphanSrs[k]) progressState.orphanSrs[k] = Object.assign({}, store.srs[k]);
+  });
 }
-function saveProgress(){ try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressSnapshot())); }catch(e){} }
+function _applyProgressToMain(){
+  ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
+    const pre = l + (kind==='phrases' ? '-ph-' : '-vc-');
+    (store[l][kind]||[]).forEach(function(it){
+      const idKey = pre+it.id, tk = tripKeyOf(l, kind, it);
+      if(tk in progressState.learnedAt && progressState.learnedAt[tk] >= (progressState.removedAt[tk]||0)) learned.add(idKey);
+      else if((progressState.removedAt[tk]||0) > (progressState.learnedAt[tk]||0)) learned.delete(idKey);
+      if(progressState.srsRec[tk] && (progressState.srsAt[tk]||0) >= (progressState.srsRemovedAt[tk]||0))
+        store.srs[idKey] = Object.assign({}, progressState.srsRec[tk]);
+      else if((progressState.srsRemovedAt[tk]||0) > (progressState.srsAt[tk]||0)) delete store.srs[idKey];
+    });
+  }); });
+}
+function _mergeStoredProgress(){
+  try{ const raw = localStorage.getItem(PROGRESS_KEY); if(raw) _mergeProgressData(JSON.parse(raw)); }catch(e){}
+}
+function progressSnapshot(){
+  const learnedT = [], srsT = {};
+  Object.keys(progressState.learnedAt).forEach(function(tk){
+    if(progressState.learnedAt[tk] >= (progressState.removedAt[tk]||0)) learnedT.push(tk);
+  });
+  Object.keys(progressState.srsRec).forEach(function(tk){
+    if((progressState.srsAt[tk]||0) >= (progressState.srsRemovedAt[tk]||0)) srsT[tk] = progressState.srsRec[tk];
+  });
+  return { version:2, ts: store.progressTs||0, learned: learnedT, srs: srsT,
+    learnedAt: progressState.learnedAt, removedAt: progressState.removedAt,
+    srsAt: progressState.srsAt, srsRemovedAt: progressState.srsRemovedAt,
+    orphanLearned: progressState.orphanLearned, orphanSrs: progressState.orphanSrs };
+}
+function saveProgress(){
+  /* 書く前に別キーの現状をマージする：古いタブの保存で新しい進捗を消さない */
+  _mergeStoredProgress();
+  _applyProgressToMain();
+  try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressSnapshot())); }catch(e){}
+}
+/* 明示的な操作（覚えた付ける/外す・復習評価・削除）を時刻付きで記録する */
+function noteLearnedChange(idKey, on){
+  const now = Date.now(), found = _progressItemForIdKey(idKey);
+  if(found){ if(on) _maxTs(progressState.learnedAt, found.tk, now); else _maxTs(progressState.removedAt, found.tk, now); }
+  else if(on) _maxTs(progressState.orphanLearned, idKey, now);
+  else delete progressState.orphanLearned[idKey];
+}
+function noteSrsChange(idKey, rec){
+  const now = Date.now(), found = _progressItemForIdKey(idKey);
+  if(found){
+    if(rec){ progressState.srsAt[found.tk] = now; progressState.srsRec[found.tk] = Object.assign({}, rec, {updatedAt:now}); }
+    else _maxTs(progressState.srsRemovedAt, found.tk, now);
+  }else if(rec) progressState.orphanSrs[idKey] = Object.assign({}, rec, {updatedAt:now});
+  else delete progressState.orphanSrs[idKey];
+}
+function noteProgressRemovedByText(l, kind, it){
+  if(!it) return;
+  const now = Date.now(), tk = tripKeyOf(l, kind, it);
+  _maxTs(progressState.removedAt, tk, now);
+  _maxTs(progressState.srsRemovedAt, tk, now);
+}
 function saveStore(){
   store.learned = Array.from(learned);
   if(progressReady){
+    _mergeStoredProgress();       /* 他タブ・別キーの新しい進捗を取り込む */
+    _syncProgressFromMain();
+    _applyProgressToMain();
+    store.learned = Array.from(learned);
     store.progressTs = Date.now();
+    store.progressMeta = progressSnapshot();
     saveProgress(); /* 本体より先に別キーを書く（本体保存が失敗しても進捗は残る） */
   }
   try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){}
 }
 /* 「✈ 次の旅行に使う」は本体データとは別キーで保持する。
-   シード再投入や本体保存の失敗（容量等）に影響されず、アップデートでリセットされない。
-   キーは id ではなく 言語|種別|テキスト（シード項目のidは再生成されうるため）。 */
+   キーは id ではなく 言語|種別|テキスト（シード項目のidは再生成されうるため）。
+   v40: 本体 it.trip と別キーを和集合でマージする（別キーが空・古くても消えない）。
+   外した操作は removedAt に時刻を残し、古い本体からの復活を防ぐ。 */
 const TRIP_KEY = 'kotoba-note-trip-v1';
 function tripKeyOf(l, kind, it){ return l+'|'+kind+'|'+String((it&&(it.t||it.w))||'').trim().toLowerCase(); }
 let tripSet = new Set();
-let hadTripKey = false;
+let tripAddedAt = {}, tripRemovedAt = {};
+function _mergeTripData(data){
+  if(Array.isArray(data)){ data.forEach(function(k){ if(!(k in tripAddedAt)) tripAddedAt[k]=0; }); return; }
+  if(!data || typeof data!=='object') return;
+  if(Array.isArray(data.items)) data.items.forEach(function(k){ if(!(k in tripAddedAt)) tripAddedAt[k]=0; });
+  [['addedAt',tripAddedAt],['removedAt',tripRemovedAt]].forEach(function(pair){
+    const m = data[pair[0]];
+    if(m && typeof m==='object' && !Array.isArray(m))
+      Object.keys(m).forEach(function(k){ _maxTs(pair[1], k, m[k]); });
+  });
+}
+function _reconcileTripSet(){
+  tripSet = new Set(Object.keys(tripAddedAt).filter(function(k){
+    return tripAddedAt[k] >= (tripRemovedAt[k]||0);
+  }));
+}
 try{
   const _tr = localStorage.getItem(TRIP_KEY);
-  if(_tr){ hadTripKey = true; tripSet = new Set(JSON.parse(_tr)); }
+  if(_tr) _mergeTripData(JSON.parse(_tr));
 }catch(e){}
-function saveTripSet(){ try{ localStorage.setItem(TRIP_KEY, JSON.stringify(Array.from(tripSet))); }catch(e){} }
+function saveTripSet(){
+  try{ const raw = localStorage.getItem(TRIP_KEY); if(raw) _mergeTripData(JSON.parse(raw)); }catch(e){}
+  _reconcileTripSet();
+  try{ localStorage.setItem(TRIP_KEY, JSON.stringify({ version:2, items:Array.from(tripSet), addedAt:tripAddedAt, removedAt:tripRemovedAt })); }catch(e){}
+}
 (function(){
-  let migrated = false;
   ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
     (store[l][kind]||[]).forEach(function(it){
       const k = tripKeyOf(l, kind, it);
-      if(!hadTripKey && it.trip && !tripSet.has(k)){ tripSet.add(k); migrated = true; }
-      it.trip = tripSet.has(k);
+      /* 本体に残っている旅行フラグは、削除記録が無い限り取り込む（和集合） */
+      if(it.trip && !(k in tripRemovedAt) && !(k in tripAddedAt)) tripAddedAt[k] = 0;
     });
   }); });
-  if(migrated) saveTripSet();
+  _reconcileTripSet();
+  ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
+    (store[l][kind]||[]).forEach(function(it){ it.trip = tripSet.has(tripKeyOf(l, kind, it)); });
+  }); });
+  saveTripSet();
 })();
 /* 「📌 付箋」は1つだけ。本体データとは別キー kotoba-note-bookmark-v1 に
    テキストキー（言語|種別|テキスト）で保持するので、アップデート・シード再注入・
@@ -1023,7 +1168,7 @@ function jumpToBookmark(){
   if(!bookmark) return;
   const bm = bookmark;
   const exists = (store[bm.lang] && store[bm.lang][bm.kind] || []).some(it=>bookmarkKeyOf(bm.lang, bm.kind, it)===bm.key);
-  if(!exists){ bookmark = null; saveBookmark(); render(); return; }
+  if(!exists){ render(); return; } /* 対象が一時的に見つからなくても付箋は消さない（付け替え・削除時のみ消える） */
   if(lang!==bm.lang) setLang(bm.lang);
   tab = bm.kind; editing = null; pendingDelete = null;
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
@@ -1059,31 +1204,19 @@ function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1000
   }); });
   if(fixed) saveStore();
 })();
-/* 進捗の復元：別キー（kotoba-note-progress-v1）の方が本体より新しければ、
-   テキストキーから「覚えた」とSRSを現在の項目idに付け替えて復元する。
-   本体が消えて再シードされた場合や、本体保存だけ失敗していた場合に効く。 */
+/* 進捗のマージ復元：別キー・本体メタ・本体の learned/SRS を項目ごとに和集合で
+   取り込み、tombstone より新しいものだけを反映する。全体の新旧で一方を捨てない。
+   別キーに残っている進捗は、本体が空・古くてもここで復元される。 */
 (function(){
-  let prog = null;
-  try{ const _pr = localStorage.getItem(PROGRESS_KEY); if(_pr) prog = JSON.parse(_pr); }catch(e){}
-  if(prog && (prog.ts||0) > (store.progressTs||0)){
-    const learnedT = new Set(prog.learned||[]);
-    const srsT = (prog.srs && typeof prog.srs==='object') ? prog.srs : {};
-    learned.clear();
-    store.srs = {};
-    ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
-      const pre = l + (kind==='phrases' ? '-ph-' : '-vc-');
-      (store[l][kind]||[]).forEach(function(it){
-        const tk = tripKeyOf(l, kind, it);
-        if(learnedT.has(tk)) learned.add(pre+it.id);
-        if(srsT[tk]) store.srs[pre+it.id] = srsT[tk];
-      });
-    }); });
-    store.progressTs = prog.ts;
-  }
+  _mergeStoredProgress();
+  if(store.progressMeta) _mergeProgressData(store.progressMeta, store.progressTs||0);
+  _syncProgressFromMain();
+  _applyProgressToMain();
   progressReady = true;
-  saveStore(); /* 本体と別キーを同期する（初回は現状の進捗を別キーへ移行） */
+  saveStore(); /* マージ結果を本体と別キーの両方へ同期する */
 })();
-/* どの項目にも紐づかない「覚えた」・復習記録（id付与前の残り）を掃除する */
+/* どの項目にも紐づかない「覚えた」・復習記録は表示対象から外すが、
+   orphan として別キーに保持する（項目が戻ればテキストキーへ移して復元）。 */
 (function(){
   const valid=new Set();
   ['en','ko'].forEach(function(l){
@@ -1091,8 +1224,13 @@ function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1000
     store[l].vocab.forEach(function(it){ valid.add(l+'-vc-'+it.id); });
   });
   let changed=false;
-  Array.from(learned).forEach(function(k){ if(!valid.has(k)){ learned.delete(k); changed=true; } });
-  Object.keys(store.srs).forEach(function(k){ if(!valid.has(k)){ delete store.srs[k]; changed=true; } });
+  Array.from(learned).forEach(function(k){ if(!valid.has(k)){ _maxTs(progressState.orphanLearned, k, 0); learned.delete(k); changed=true; } });
+  Object.keys(store.srs).forEach(function(k){
+    if(!valid.has(k)){
+      if(!progressState.orphanSrs[k]) progressState.orphanSrs[k] = Object.assign({}, store.srs[k]);
+      delete store.srs[k]; changed=true;
+    }
+  });
   if(changed) saveStore();
 })();
 
@@ -1267,18 +1405,19 @@ function gradeSrs(key, grade){
   let days;
   if(grade==='again'){
     days = 1; rec.stage = 0; rec.lapses = (rec.lapses||0)+1;
-    learned.delete(key);
+    learned.delete(key); noteLearnedChange(key, false);
   } else if(grade==='hard'){
     days = hardInterval(rec);
-    learned.add(key);
+    learned.add(key); noteLearnedChange(key, true);
   } else {
     days = goodInterval(rec);
     rec.stage = Math.min((rec.stage||0)+1, SRS_LADDER.length);
-    learned.add(key);
+    learned.add(key); noteLearnedChange(key, true);
   }
   rec.reps = (rec.reps||0)+1;
   rec.due = addDaysStr(days);
   rec.last = todayStr();
+  noteSrsChange(key, rec);
   saveStore();
   return days;
 }
@@ -1339,11 +1478,15 @@ function toggleLearned(key, btn){
   if(learned.has(key)){
     learned.delete(key);
     delete store.srs[key];
+    noteLearnedChange(key, false);
+    noteSrsChange(key, null);
   } else {
     learned.add(key);
+    noteLearnedChange(key, true);
     if(!store.srs[key]){
       store.srs[key] = { stage:1, due:addDaysStr(1), reps:0, lapses:0, last:todayStr() };
     }
+    noteSrsChange(key, store.srs[key]);
   }
   saveStore();
   renderProgress();
@@ -1497,7 +1640,7 @@ function cancelDelete(){ pendingDelete=null; render(); }
 function doDelete(kind, id){
   const _del = items(kind).find(x=>x.id===id);
   store[lang][kind] = items(kind).filter(x=>x.id!==id);
-  if(_del){ tripSet.delete(tripKeyOf(lang, kind, _del)); saveTripSet(); }
+  if(_del){ const _tk = tripKeyOf(lang, kind, _del); _maxTs(tripRemovedAt, _tk, Date.now()); tripSet.delete(_tk); saveTripSet(); noteProgressRemovedByText(lang, kind, _del); }
   if(_del && bookmark && bookmark.key===bookmarkKeyOf(lang, kind, _del)){ bookmark = null; saveBookmark(); }
   learned.delete(lang+(kind==='phrases'?'-ph-':'-vc-')+id);
   delete store.srs[lang+(kind==='phrases'?'-ph-':'-vc-')+id];
@@ -1515,8 +1658,10 @@ const it = items(kind).find(x=>x.id===id);
 if(!it) return;
 it.trip = !it.trip;
 const k = tripKeyOf(lang, kind, it);
-if(it.trip) tripSet.add(k); else tripSet.delete(k);
+if(it.trip){ _maxTs(tripAddedAt, k, Date.now()); tripSet.add(k); }
+else { _maxTs(tripRemovedAt, k, Date.now()); tripSet.delete(k); }
 saveTripSet();
+it.trip = tripSet.has(k);
 saveStore();
 render();
 }
@@ -3340,9 +3485,11 @@ function undoSmartBatch(){
       const idx = list.findIndex(x=>x.id===it.id);
       if(idx>=0) list[idx] = Object.assign({}, it.prev);
     } else {
+      const _removedIt = store[lastSmartBatch.lang][it.kind].find(x=>x.id===it.id);
       store[lastSmartBatch.lang][it.kind] = store[lastSmartBatch.lang][it.kind].filter(x=>x.id!==it.id);
       learned.delete(lastSmartBatch.lang+(it.kind==='phrases'?'-ph-':'-vc-')+it.id);
       delete store.srs[lastSmartBatch.lang+(it.kind==='phrases'?'-ph-':'-vc-')+it.id];
+      noteProgressRemovedByText(lastSmartBatch.lang, it.kind, _removedIt);
     }
   });
   lastSmartBatch = null;
