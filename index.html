@@ -2063,7 +2063,7 @@ function koReadingTips(text){
 if(lang!=='ko') return '';
 const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-const REP={'ㄱ':'ク','ㄲ':'ク','ㄳ':'ク','ㄴ':'ン','ㄵ':'ン','ㄶ':'ン','ㄷ':'ッ','ㅅ':'ッ','ㅆ':'ッ','ㅈ':'ッ','ㅊ':'ッ','ㅌ':'ッ','ㅎ':'ッ','ㄹ':'ル','ㅁ':'ム','ㅂ':'プ','ㅄ':'プ','ㅍ':'プ','ㅇ':'ング'};
+const REP={'ㄱ':'ク','ㄲ':'ク','ㄳ':'ク','ㄴ':'ン','ㄵ':'ン','ㄶ':'ン','ㄷ':'ッ','ㅅ':'ッ','ㅆ':'ッ','ㅈ':'ッ','ㅊ':'ッ','ㅌ':'ッ','ㅎ':'ッ','ㄹ':'ル','ㅁ':'ム','ㅂ':'プ','ㅄ':'プ','ㅍ':'プ','ㅇ':'ン'};
 const syl=[];
 for(const ch of String(text||'')){
 const code=ch.charCodeAt(0);
@@ -2082,7 +2082,7 @@ tips.push(s.ch+'のパッチム'+jong+'は次の母音とつながって読む�
 }else if(jong.length===2){
 tips.push(s.ch+'は二重パッチム'+jong+'。片方だけ発音する');
 }else if(jong==='ㅇ'){
-tips.push(s.ch+'のパッチムㅇは「ング」の音');
+tips.push(s.ch+'のパッチムㅇは「ン」の音（鼻に抜ける）');
 }else if(jong==='ㄹ'){
 tips.push(s.ch+'のパッチムㄹは舌先を上につけて「ル」');
 }else if(REP[jong]){
@@ -2199,7 +2199,7 @@ function phraseCardHtml(p){
   return '<article class="phrase'+(bm?' bookmarked':'')+'"'+(bm?' data-bookmark="1"':'')+'><div class="phrase-main">'
     + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+(bm?'<span class="bm-badge">📌 付箋</span>':'')+'<span class="pos">'+escapeHtml(itemCat(p))+'</span><span class="phrase-jp">'+escapeHtml(p.jp)+'</span></div>'
     + '<div class="phrase-target">'+escapeHtml(p.t)+'</div>'
-    + (lang!=='en' && p.r?'<div class="phrase-reading">'+escapeHtml(p.r)+'</div>':'')
+    + (lang==='ko'?'<div class="phrase-reading">'+escapeHtml(hangulToKana(p.t))+'</div>':'')
     + (p.n?'<div class="phrase-note">'+escapeHtml(p.n)+'</div>':'')
     + templateHtml(p.t,p.n)
     + koReadingTips(p.t)
@@ -2255,7 +2255,7 @@ function vocabCardHtml(v){
   const done = learned.has(key);
   const bm = isBookmarked('vocab', v);
   return '<article class="vocab'+(bm?' bookmarked':'')+'"'+(bm?' data-bookmark="1"':'')+'><div class="vocab-top"><div>'+(bm?'<span class="bm-badge">📌 付箋</span> ':'')+'<div class="vocab-word">'+escapeHtml(v.w)+'</div>'
-    + (lang!=='en' && v.r?'<div class="vocab-read">'+escapeHtml(v.r)+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
+    + (lang==='ko'?'<div class="vocab-read">'+escapeHtml(hangulToKana(v.w))+'</div>':'')+'</div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pos">'+escapeHtml(itemCat(v))+'</span><span class="pos">'+escapeHtml(v.pos||'その他')+'</span></span></div>'
     + '<div class="vocab-mean">'+escapeHtml(v.m)+'</div>'
     + koReadingTips(v.w)
     + (v.ex?'<div class="vocab-ex"><b>'+escapeHtml(v.ex)+'</b>' + '<button class="icon-btn" style="width:34px;height:34px;font-size:14px;vertical-align:middle;margin-left:6px" aria-label="例文を読み上げ" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(v.ex)+'">🔊</button>' + exReadingHtml(v.ex)+(v.exJp?'<br>'+escapeHtml(v.exJp):'')+'</div>':'')
@@ -2518,8 +2518,8 @@ function typePrompts(){
   const list = BASE_PROMPTS.slice();
   const seen = {};
   list.forEach(p=>{ seen[p.t]=1; });
-  store.ko.vocab.forEach(v=>{ if(v.w && !seen[v.w]){ list.push({t:v.w, r:v.r||'', jp:v.m||''}); seen[v.w]=1; } });
-  store.ko.phrases.forEach(p=>{ if(p.t && !seen[p.t]){ list.push({t:p.t, r:p.r||'', jp:p.jp||''}); seen[p.t]=1; } });
+  store.ko.vocab.forEach(v=>{ if(v.w && !seen[v.w]){ list.push({t:v.w, r:hangulToKana(v.w), jp:v.m||''}); seen[v.w]=1; } });
+  store.ko.phrases.forEach(p=>{ if(p.t && !seen[p.t]){ list.push({t:p.t, r:hangulToKana(p.t), jp:p.jp||''}); seen[p.t]=1; } });
   return list;
 }
 let tp = { events:[], idx:0, shift:false };
@@ -2682,9 +2682,9 @@ function reviewCardData(card){
   const it = store[lang][card.kind].find(x=>x.id===card.id);
   if(!it) return null;
   if(card.kind==='phrases'){
-    return { target:it.t, reading:(lang==='en'?'':(it.r||'')), mean:it.jp, note:it.n||'', ex:'', exJp:'', cat:itemCat(it), kindLabel:'フレーズ' }; /* v46: フレーズ例文は復習でも出さない */
+    return { target:it.t, reading:(lang==='ko'?hangulToKana(it.t):''), mean:it.jp, note:it.n||'', ex:'', exJp:'', cat:itemCat(it), kindLabel:'フレーズ' }; /* v46: フレーズ例文は復習でも出さない */
   }
-  return { target:it.w, reading:(lang==='en'?'':(it.r||'')), mean:it.m, note:'', ex:it.ex||'', exJp:it.exJp||'', cat:itemCat(it), kindLabel:'単語・'+(it.pos||'その他') };
+  return { target:it.w, reading:(lang==='ko'?hangulToKana(it.w):''), mean:it.m, note:'', ex:it.ex||'', exJp:it.exJp||'', cat:itemCat(it), kindLabel:'単語・'+(it.pos||'その他') };
 }
 function renderReviewSession(){
   const s = reviewSession;
@@ -2885,7 +2885,7 @@ function renderQuiz(){
   if(!quizState) newQuiz();
   const qs = quizState;
   html += '<div class="quiz-box"><div style="text-align:center;font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em">この単語の意味は？</div>'
-    + '<div class="quiz-q">'+escapeHtml(qs.item.w)+'</div><div class="quiz-sub">'+escapeHtml(lang==='en'?'':(qs.item.r||''))+' <button class="icon-btn" style="display:inline-grid;width:34px;height:34px;vertical-align:middle" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(qs.item.w)+'">🔊</button></div>'
+    + '<div class="quiz-q">'+escapeHtml(qs.item.w)+'</div><div class="quiz-sub">'+escapeHtml(lang==='ko'?hangulToKana(qs.item.w):'')+' <button class="icon-btn" style="display:inline-grid;width:34px;height:34px;vertical-align:middle" onclick="speak(this.dataset.t)" data-t="'+escapeAttr(qs.item.w)+'">🔊</button></div>'
     + '<div class="quiz-opts">';
   qs.opts.forEach(o=>{
     const correct = o===qs.item ? '1':'0';
@@ -3309,40 +3309,222 @@ function hangulToRomaji(text){
   return out;
 }
 
+/* v47: 韓国語→カタカナ読み（実際の発音ベース）
+   連音化・濃音化・鼻音化・流音化・激音化・口蓋音化・ㅎ弱化・二重パッチム・
+   パッチム代表音・語中有声音化を適用し、そのまま読んで通じる読みを作る。 */
 function hangulToKana(text){
-  const CHO=['グ','ッ','ヌ','ドゥ','ッ','ル','ム','ブ','ッ','ス','ッ','','ジュ','ッ','チュ','ク','トゥ','プ','フ'];
-  const JUNG=['ア','エ','ヤ','イェ','オ','エ','ヨ','イェ','オ','ワ','ウェ','ウェ','ヨ','ウ','ウォ','ウェ','ウィ','ユ','ウ','ウィ','イ'];
-  const JONG=['','ク','ク','ク','ン','ン','ン','ッ','ル','ク','ム','ル','ル','ル','プ','ル','ム','プ','ッ','ッ','ッ','ン','ッ','ッ','ク','ッ','プ','ッ'];
-  const syl=[];
-  for(const ch of String(text||'')){
-    const code=ch.charCodeAt(0);
-    if(code>=0xAC00&&code<=0xD7A3){const n=code-0xAC00;syl.push({cho:Math.floor(n/588),jung:Math.floor((n%588)/28),jong:n%28});}
-    else syl.push({raw:ch});
+  /* 母音: ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ */
+  var VOWEL=['ア','エ','ヤ','イェ','オ','エ','ヨ','イェ','オ','ワ','ウェ','ウェ','ヨ','ウ','ウォ','ウェ','ウィ','ユ','ウ','ウィ','イ'];
+  /* 子音行（母音21個ぶん）。K=ㄱ/ㅋ, G=語中ㄱ, T=ㄷ/ㅌ, D=語中ㄷ, P=ㅂ/ㅍ, B=語中ㅂ,
+     S=ㅅ/ㅆ, N=ㄴ, R=ㄹ, M=ㅁ, CH=ㅈ/ㅊ, J=語中ㅈ, H=ㅎ, V=ㅇ(母音のみ) */
+  var ROW={
+    K:['カ','ケ','キャ','キェ','コ','ケ','キョ','キェ','コ','クァ','クェ','クェ','キョ','ク','クォ','クェ','クィ','キュ','ク','クィ','キ'],
+    G:['ガ','ゲ','ギャ','ギェ','ゴ','ゲ','ギョ','ギェ','ゴ','グァ','グェ','グェ','ギョ','グ','グォ','グェ','グィ','ギュ','グ','グィ','ギ'],
+    T:['タ','テ','チャ','チェ','ト','テ','チョ','チェ','ト','トゥァ','トゥェ','トゥェ','チョ','トゥ','トゥォ','トゥェ','トゥィ','チュ','トゥ','ティ','ティ'],
+    D:['ダ','デ','ジャ','ジェ','ド','デ','ジョ','ジェ','ド','ドゥァ','ドゥェ','ドゥェ','ジョ','ドゥ','ドゥォ','ドゥェ','ドゥィ','ジュ','ドゥ','ディ','ディ'],
+    P:['パ','ペ','ピャ','ピェ','ポ','ペ','ピョ','ピェ','ポ','プァ','プェ','プェ','ピョ','プ','プォ','プェ','プィ','ピュ','プ','プィ','ピ'],
+    B:['バ','ベ','ビャ','ビェ','ボ','ベ','ビョ','ビェ','ボ','ブァ','ブェ','ブェ','ビョ','ブ','ブォ','ブェ','ブィ','ビュ','ブ','ブィ','ビ'],
+    S:['サ','セ','シャ','シェ','ソ','セ','ショ','シェ','ソ','スァ','スェ','スェ','ショ','ス','スォ','スェ','スィ','シュ','ス','スィ','シ'],
+    N:['ナ','ネ','ニャ','ニェ','ノ','ネ','ニョ','ニェ','ノ','ヌァ','ヌェ','ヌェ','ニョ','ヌ','ヌォ','ヌェ','ヌィ','ニュ','ヌ','ヌィ','ニ'],
+    R:['ラ','レ','リャ','リェ','ロ','レ','リョ','リェ','ロ','ルァ','ルェ','ルェ','リョ','ル','ルォ','ルェ','ルィ','リュ','ル','ルィ','リ'],
+    M:['マ','メ','ミャ','ミェ','モ','メ','ミョ','ミェ','モ','ムァ','ムェ','ムェ','ミョ','ム','ムォ','ムェ','ムィ','ミュ','ム','ムィ','ミ'],
+    CH:['チャ','チェ','チャ','チェ','チョ','チェ','チョ','チェ','チョ','チュァ','チュェ','チュェ','チョ','チュ','チュォ','チュェ','チュィ','チュ','チュ','チュィ','チ'],
+    J:['ジャ','ジェ','ジャ','ジェ','ジョ','ジェ','ジョ','ジェ','ジョ','ジュァ','ジュェ','ジュェ','ジョ','ジュ','ジュォ','ジュェ','ジュィ','ジュ','ジュ','ジュィ','ジ'],
+    H:['ハ','ヘ','ヒャ','ヒェ','ホ','ヘ','ヒョ','ヒェ','ホ','ファ','フェ','フェ','ヒョ','フ','フォ','フェ','フィ','ヒュ','フ','フィ','ヒ'],
+    V:VOWEL
+  };
+  /* 初声 index: ㄱ0 ㄲ1 ㄴ2 ㄷ3 ㄸ4 ㄹ5 ㅁ6 ㅂ7 ㅃ8 ㅅ9 ㅆ10 ㅇ11 ㅈ12 ㅉ13 ㅊ14 ㅋ15 ㅌ16 ㅍ17 ㅎ18 */
+  /* 終声 index: ㄱ1 ㄲ2 ㄳ3 ㄴ4 ㄵ5 ㄶ6 ㄷ7 ㄹ8 ㄺ9 ㄻ10 ㄼ11 ㄽ12 ㄾ13 ㄿ14 ㅀ15 ㅁ16 ㅂ17 ㅄ18 ㅅ19 ㅆ20 ㅇ21 ㅈ22 ㅊ23 ㅋ24 ㅌ25 ㅍ26 ㅎ27 */
+  /* 頻出の例外語（単語単位で発音を固定） */
+  var EXC={
+    '값':'カプ','값이':'カプシ','읽다':'イクタ','읽고':'イルコ','앉다':'アンタ','없다':'オプタ','있다':'イッタ',
+    '맛있다':'マシッタ','멋있다':'モシッタ','맛없다':'マドプタ','부엌':'プオク','같이':'カチ','굳이':'クジ',
+    '해돋이':'ヘドジ','닫히다':'タチダ','먹히다':'モキダ','붙이다':'プチダ','학년':'ハンニョン','십만':'シムマン',
+    '감사합니다':'カムサハムニダ','합니다':'ハムニダ','입니다':'イムニダ','갑니다':'カムニダ','옵니다':'オムニダ',
+    '먹습니다':'モクスムニダ','읽습니다':'イクスムニダ','있습니다':'イッスムニダ','없습니다':'オプスムニダ',
+    '학교':'ハッキョ','학생':'ハクセン','식당':'シッタン','한국어':'ハングゴ','한국말':'ハングンマル',
+    '육십':'ユクシプ','십육':'シムニュク','설날':'ソルラル','신라':'シルラ','연락':'ヨルラク','편리':'ピョルリ',
+    '원래':'ウォルレ','관리':'クァルリ','심리':'シムニ','음료수':'ウムニョス','대통령':'テトンニョン',
+    '읽는':'インヌン','먹는':'モンヌン','있는':'インヌン','없는':'オムヌン','않는':'アンヌン','좋네요':'チョネヨ',
+    '놓는':'ノンヌン','먹네요':'モンネヨ','십년':'シムニョン','작년':'チャンニョン','꽃잎':'コンニプ','깻잎':'ケンニプ',
+    '앞날':'アムナル','전화':'チョナ','은행':'ウネン','올해':'オレ','시험':'シオム','많이':'マニ','괜찮아':'クェンチャナ',
+    '괜찮아요':'クェンチャナヨ','괜찮다':'クェンチャンタ','심심해':'シムシメ','심심해요':'シムシメヨ','츠바사':'ツバサ','츠바사가':'ツバサガ','츠바사도':'ツバサド','츠바사는':'ツバサヌン','츠바사를':'ツバサルル','닭가슴살':'タクカスムサル','닭고기':'タッコギ','닭갈비':'タクカルビ',
+    '읽지':'イクチ','맛없어':'マドプソ','맛없어요':'マドプソヨ','거의':'コイ','주의':'チュイ','전화가':'チョナガ','전화는':'チョナヌン','전화를':'チョナルル','전화도':'チョナド','은행이':'ウネンイ','은행은':'ウネンウン','시험은':'シオムン','시험이':'シオミ','의자':'ウィジャ','의사':'ウィサ','의미':'ウィミ','희망':'ヒマン','회의':'フェイ','정의':'チョンイ','무늬':'ムニ',
+    '협력':'ヒョムニョク','십리':'シムニ','막론':'マンノン','독립':'トンニプ','입력':'イムニョク','음력':'ウムニョク',
+    '정리':'チョンリ','종로':'チョンノ','광화문':'クァンファムン','한라산':'ハルラサン','음식':'ウムシク',
+    '몇':'ミョッ','몇시':'ミョッシ','몇살':'ミョッサル','부엌에':'プオケ','옷':'オッ','맛':'マッ','낮':'ナッ',
+    '밖':'パク','부엌도':'プオクト','넓다':'ノルタ','짧다':'チャルタ','핥다':'ハルタ','싫다':'シルタ','많다':'マンタ',
+    '놓다':'ノタ','좋다':'チョタ','좋고':'チョコ','좋지':'チョチ','놓고':'ノコ','먹고':'モッコ','읽어':'イルゴ',
+    '앉아':'アンジャ','없어':'オプソ','있어':'イッソ','넓어':'ノルボ','삶아':'サルマ','싫어':'シロ','많아':'マナ',
+    '좋아':'チョア','좋아요':'チョアヨ','놓아':'ノア','축하':'チュカ','입학':'イパク','못해':'モテ','못해요':'モテヨ',
+    '어떻게':'オットケ','그렇게':'クロッケ','이렇게':'イロッケ','저렇게':'チョロッケ','근데':'グンデ','그런데':'クロンデ',
+    '그런':'クロン','그래서':'クレソ','그러면':'クロミョン','그러니까':'クロニッカ','그럼':'クロム','그러네':'クロネ',
+    '그래도':'クレド','그래':'クレ','그래요':'クレヨ','아니에요':'アニエヨ','예요':'イェヨ','이에요':'イエヨ',
+    '뭐예요':'ムォイェヨ','누구예요':'ヌグイェヨ','뭐해':'モヘ','뭐해요':'モヘヨ','뭐야':'モヤ','뭐':'ムォ',
+    '왜요':'ウェヨ','왜':'ウェ','뭐라고':'モラゴ','뭐라고요':'モラゴヨ','뭐든':'モドゥン','뭐든지':'モドゥンジ',
+    '할줄':'ハルジュル','할수':'ハルス','할게':'ハルケ','할래':'ハルレ','될까':'トゥエルッカ','될까요':'トゥエルッカヨ',
+    '갈게':'カルケ','갈래':'カルレ','먹을게':'モグルケ','먹을래':'モグルレ','볼게':'ポルケ','줄게':'ジュルケ',
+    '아홉':'アホプ','여덟':'ヨドル','일곱':'イルゴプ','여섯':'ヨソッ','다섯':'タソッ','넷':'ネッ','셋':'セッ',
+    '스물':'スムル','서른':'ソルン','마흔':'マフン','쉰':'スィン','예순':'イェスン','일흔':'イルフン','여든':'ヨドゥン',
+    '아흔':'アフン','백':'ペク','천':'チョン','만':'マン','억':'オク','원':'ウォン','십':'シプ','육':'ユク',
+    '칠':'チル','팔':'パル','구':'ク','사':'サ','오':'オ','이':'イ','삼':'サム','일':'イル','하나':'ハナ','둘':'トゥル',
+    '한':'ハン','두':'トゥ','세':'セ','네':'ネ','스무':'スム','한개':'ハンゲ','두개':'トゥゲ',
+    '일본':'イルボン','일본어':'イルボノ','일본사람':'イルボンサラム','한국':'ハングク','한국사람':'ハングクサラム',
+    '서울':'ソウル','부산':'プサン','인천':'インチョン','대구':'テグ','광주':'クァンジュ','대전':'テジョン',
+    '울산':'ウルサン','제주':'チェジュ','경기도':'キョンギド','강원도':'カンウォンド','충청도':'チュンチョンド',
+    '전라도':'チョルラド','경상도':'キョンサンド','도쿄':'トキョ','오사카':'オサカ','교토':'キョト','나고야':'ナゴヤ',
+    '후쿠오카':'フクオカ','삿포로':'サッポロ','요코하마':'ヨコハマ','가나가와':'カナガワ','지바':'チバ','사이타마':'サイタマ'
+  };
+  function isSyl(ch){ var c=ch.charCodeAt(0); return c>=0xAC00&&c<=0xD7A3; }
+  function decompose(ch){ var n=ch.charCodeAt(0)-0xAC00; return {cho:Math.floor(n/588),jung:Math.floor((n%588)/28),jong:n%28}; }
+  /* 終声の代表音クラス: K(ㄱ系) T(ㄷ系) P(ㅂ系) N ㄴ M ㅁ NG ㅇ L ㄹ H ㅎ */
+  function jongClass(j){
+    if(j===1||j===2||j===24||j===3||j===9) return 'K';
+    if(j===7||j===19||j===20||j===22||j===23||j===25) return 'T';
+    if(j===17||j===26||j===18) return 'P';
+    if(j===4||j===5||j===6) return 'N';
+    if(j===16||j===10) return 'M';
+    if(j===21) return 'NG';
+    if(j===8||j===11||j===12||j===13||j===15) return 'L';
+    if(j===27) return 'H';
+    if(j===14) return 'P';
+    return '';
   }
-  let out='';
-  for(let i=0;i<syl.length;i++){
-    const a=syl[i];
-    if(a.raw!==undefined){out+=a.raw;continue;}
-    let cho=a.cho, jong=a.jong;
-    const prev=syl[i-1];
-    if(prev&&prev.jong&&cho===11){
-      const pj=prev.jong;
-      if([1,2,24].indexOf(pj)>=0) cho=15; else if(pj===4||pj===5||pj===6) cho=2;
-      else if([7,19,20,22,23,25,27].indexOf(pj)>=0) cho=9;
-      else if(pj===8) cho=5; else if(pj===16) cho=6;
-      else if([17,26].indexOf(pj)>=0) cho=7; else if(pj===21) cho=11;
+  /* 二重パッチム: [残る終声, 連音で移る初声] */
+  var DOUBLE={3:[1,9],5:[4,12],6:[4,18],9:[8,0],10:[8,6],11:[8,7],12:[8,9],13:[8,16],14:[8,17],15:[8,18],18:[17,9]};
+  function kanaWord(word){
+    if(EXC[word]) return EXC[word];
+    var PREFIX=[['전화','チョナ'],['은행','ウネン'],['올해','オレ'],['시험','シオム'],['읽지','イクチ'],['맛없','マドプ'],['닭가슴살','タクカスムサル'],['츠바사','ツバサ']];
+    for(var pi=0;pi<PREFIX.length;pi++){ var pf=PREFIX[pi];
+      if(word.indexOf(pf[0])===0&&word.length>pf[0].length) return pf[1]+kanaWord(word.slice(pf[0].length)); }
+    if(word==='의') return 'エ／ウィ';
+    if(word.length>1&&word.charAt(word.length-1)==='의'&&['회의','정의','주의','거의','예의'].indexOf(word)<0)
+      return kanaWord(word.slice(0,-1))+'エ';
+    var syl=[];
+    for(var i=0;i<word.length;i++){ var ch=word[i]; if(isSyl(ch)) syl.push(decompose(ch)); else syl.push({raw:ch}); }
+    /* 発音変換: 各音節の cho/jong を書き換える */
+    for(var i=0;i<syl.length;i++){
+      var a=syl[i]; if(a.raw!==undefined) continue;
+      var b=syl[i+1]; var hasNext=b&&b.raw===undefined;
+      /* ㅢ: 子音の後はㅣ、ㅇ初声の語頭以外もㅣ寄り（의미/의사等は例外辞書） */
+      if(a.jung===19&&a.cho!==11) a.jung=20;
+      if(!a.jong||!hasNext) continue;
+      var jc=jongClass(a.jong);
+      if(b.cho===11){ /* 連音化 */
+        if(a.jong===21){ /* ㅇパッチムはそのまま */ }
+        else if(a.jong===27){ a.jong=0; } /* ㅎ脱落 좋아→조아 */
+        else if(DOUBLE[a.jong]){
+          var d=DOUBLE[a.jong];
+          if(a.jong===6){ a.jong=0; b.cho=2; b.liaison=true; } /* 많아→마나, 괜찮아→괜차나 */
+          else if(a.jong===15){ a.jong=0; b.cho=5; }   /* 싫어→시러 */
+          else { a.jong=d[0]; b.cho=d[1]; b.liaison=true; }
+        }
+        else if((a.jong===7||a.jong===25)&&b.jung===20){ /* 口蓋音化 같이→가치 */
+          a.jong=0; b.cho=(a.jong===7?12:14); b.liaison=true;
+        }
+        else { b.cho=[0,0,0,0,2,2,2,3,5,0,6,5,5,5,7,5,6,7,7,9,10,11,12,14,15,16,17,18][a.jong]; a.jong=0; b.liaison=true; }
+      }
+      else if(b.cho===18){ /* ㅎ初声: 激音化 */
+        if(jc==='K'){ a.jong=0; b.cho=15; b.liaison=true; }
+        else if(jc==='T'){ a.jong=0; b.cho=16; b.liaison=true; }
+        else if(jc==='P'){ a.jong=0; b.cho=17; b.liaison=true; }
+        else if(jc==='H'){ a.jong=0; }
+        else if(jc==='N'||jc==='M'||jc==='L'){ b.cho=(jc==='N'?2:(jc==='M'?6:5)); a.jong=0; b.liaison=true; } /* ㅎ弱化: 전화→저나, 일해→이레, 잘해→자레 */
+      }
+      else if(a.jong===27){ /* ㅎパッチム + 子音: 激音化 */
+        if(b.cho===0){ a.jong=0; b.cho=15; b.liaison=true; }
+        else if(b.cho===3){ a.jong=0; b.cho=16; b.liaison=true; }
+        else if(b.cho===7){ a.jong=0; b.cho=17; b.liaison=true; }
+        else if(b.cho===12){ a.jong=0; b.cho=14; b.liaison=true; }
+        else if(b.cho===9){ a.jong=0; b.cho=10; b.liaison=true; }
+        else { a.jong=0; }
+      }
+      else if((jc==='K'||jc==='T'||jc==='P')&&(b.cho===2||b.cho===6)){ /* 鼻音化 */
+        a.jong=(jc==='K'?21:(jc==='T'?4:16));
+      }
+      else if((jc==='K'||jc==='T'||jc==='P')&&b.cho===5){ /* 障害音+ㄹ → 鼻音+ㄴ */
+        a.jong=(jc==='K'?21:(jc==='T'?4:16)); b.cho=2;
+      }
+      else if((a.jong===4&&b.cho===5)||(a.jong===8&&b.cho===2)){ /* 流音化 */
+        a.jong=8; b.cho=5;
+      }
+      else if((jc==='K'||jc==='T'||jc==='P')&&(b.cho===0||b.cho===3||b.cho===7||b.cho===9||b.cho===12)){ /* 濃音化 */
+        b.tense=true; a.jongTense=true;
+      }
     }
-    const next=syl[i+1];
-    if(jong&&next&&next.cho===11&&[1,4,7,8,16,17,19,22,24,26].indexOf(jong)>=0) jong=0;
-    const base=(cho===11?'':CHO[cho].replace(/ッ$/,''))+JUNG[a.jung];
-    out+=base+(jong?JONG[jong]:'');
+    /* カナ化 */
+    var out='';
+    for(var i=0;i<syl.length;i++){
+      var a=syl[i];
+      if(a.raw!==undefined){ out+=a.raw; continue; }
+      var prev=syl[i-1];
+      var voiced=false;
+      if(i>0&&prev&&prev.raw===undefined){
+        var pc=jongClass(prev.jong);
+        if(!prev.jong||pc==='N'||pc==='M'||pc==='NG'||pc==='L') voiced=true;
+      }
+      var row;
+      switch(a.cho){
+        case 0: row=voiced?'G':'K'; break;
+        case 1: row='K'; break;
+        case 2: row='N'; break;
+        case 3: row=voiced?'D':'T'; break;
+        case 4: row='T'; break;
+        case 5: row='R'; break;
+        case 6: row='M'; break;
+        case 7: row=voiced?'B':'P'; break;
+        case 8: row='P'; break;
+        case 9: case 10: row='S'; break;
+        case 11: row='V'; break;
+        case 12: row=voiced?'J':'CH'; break;
+        case 13: case 14: row='CH'; break;
+        case 15: row='K'; break;
+        case 16: row='T'; break;
+        case 17: row='P'; break;
+        case 18: row='H'; break;
+        default: row='V';
+      }
+      var onset=ROW[row][a.jung];
+      var tenseCho=(a.cho===1||a.cho===4||a.cho===8||a.cho===10||a.cho===13);
+      if(tenseCho&&(i===0||(prev&&prev.raw===undefined&&!prev.jong))) onset='ッ'+onset;
+      out+=onset;
+      if(a.jong){
+        if(a.jongTense) out+='ッ';
+        else{
+          var jc2=jongClass(a.jong);
+          out+= jc2==='K'?'ク':jc2==='T'?'ッ':jc2==='P'?'プ':jc2==='N'?'ン':jc2==='M'?'ム':jc2==='NG'?'ン':jc2==='L'?'ル':'';
+        }
+      }
+    }
+    return out;
   }
-  return out.replace(/ッッ/g,'ッ');
+  /* 空白・記号で区切り、韓国語の塊ごとに変換（数字や英字はそのまま） */
+  return String(text||'').replace(/[\uAC00-\uD7A3]+/g,function(w){ return kanaWord(w); });
 }
 function exReadingHtml(ex){
   if(lang!=='ko'||!ex||!/[\uAC00-\uD7A3]/.test(ex)) return '';
   return '<br><span style="color:#b42318;font-size:13px">'+escapeHtml(hangulToKana(ex))+'</span>';
 }
+/* v47: 韓国語のカタカナ読みを全件再生成する（旧・機械変換の読みが適当だったため）。
+   表示も hangulToKana() で毎回生成するので、ここでは保存データと解説欄の読みを直す。
+   本文・文法タイトル・印・削除記録には触らない。冪等。 */
+(function(){
+  let changed=false;
+  function fixNote(n){
+    if(!n) return n;
+    return n.replace(/・([\uAC00-\uD7A3][\uAC00-\uD7A3 ]*?)（[^）]*）＝/g,function(m,w){
+      return '・'+w+'（'+hangulToKana(w.trim())+'）＝';
+    });
+  }
+  (store.ko.phrases||[]).forEach(function(p){
+    const r=hangulToKana(p.t); if(p.r!==r){ p.r=r; changed=true; }
+    const n=fixNote(p.n); if(n!==p.n){ p.n=n; changed=true; }
+  });
+  (store.ko.vocab||[]).forEach(function(v){
+    const r=hangulToKana(v.w); if(v.r!==r){ v.r=r; changed=true; }
+  });
+  if(changed) saveStore();
+})();
 function inferPosEn(w){
   const s = w.toLowerCase();
   if(/(ly)$/.test(s)) return '副詞';
@@ -3392,7 +3574,7 @@ function smartClassify(rawInput){
   } else {
     if(/[?.!]/.test(raw) || words.length>=3 || /(please|thank|sorry|excuse|hello|good |let's|i |you |could |would |can |do you|how |what |where |when )/.test(key)) kind='phrases';
   }
-  const reading = isKo ? hangulToRomaji(raw) : '';
+  const reading = isKo ? hangulToKana(raw) : '';
   const cat = inferCategory(raw, givenMeaning) || (kind==='phrases' ? '日常会話' : 'その他');
   const jp = givenMeaning || '意味を確認して編集';
   const pos = kind==='vocab' ? (isKo ? inferPosKo(raw) : inferPosEn(raw)) : '表現';
@@ -3637,7 +3819,7 @@ if(!stem || stem.length<1 || seen[stem]) return;
 const info = KO_WORDS[stem];
 if(info){
 seen[stem] = true;
-words.push({w:stem, r:info[0], m:info[1], pos:info[2], ex:info[3], exJp:info[4]});
+words.push({w:stem, r:hangulToKana(stem), m:info[1], pos:info[2], ex:info[3], exJp:info[4]});
 }
 });
 return {grammar:grammar, words:words};
@@ -3838,7 +4020,7 @@ const norm = x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 let existing = items('phrases').find(x=>norm(x.t)===norm(translated));
 let status = 'added', pid;
 if(existing){ status='updated'; pid=existing.id; existing.jp = rawJ; if(note) existing.n = note; }
-else { pid = uid(); noteReadded(lang,'phrases',{t:translated}); items('phrases').push({id:pid, t:translated, r:(lang==='ko'?hangulToRomaji(translated):''), jp:rawJ, n:note, ex:'', exJp:'', cat:inferCategory(translated, rawJ)||'日常会話'}); }
+else { pid = uid(); noteReadded(lang,'phrases',{t:translated}); items('phrases').push({id:pid, t:translated, r:(lang==='ko'?hangulToKana(translated):''), jp:rawJ, n:note, ex:'', exJp:'', cat:inferCategory(translated, rawJ)||'日常会話'}); }
 const addedVocab = [];
 analysis.words.forEach(function(w){
 if(!items('vocab').some(x=>x.w===w.w) && !isDeletedKey(deletedKeyOfText(lang,'vocab',w.w))){
@@ -3849,7 +4031,7 @@ addedVocab.push({kind:'vocab', id:vid, prev:null});
 });
 lastSmartBatch = {lang:lang, items:[{kind:'phrases', id:pid, prev:null}].concat(addedVocab)};
 saveStore(); render();
-const entry = {t:translated, w:translated, jp:rawJ, m:rawJ, r:(lang==='ko'?hangulToRomaji(translated):''), cat:'日常会話', pos:'表現', ex:'', exJp:''};
+const entry = {t:translated, w:translated, jp:rawJ, m:rawJ, r:(lang==='ko'?hangulToKana(translated):''), cat:'日常会話', pos:'表現', ex:'', exJp:''};
 renderSmartResults([{status:status, id:pid, kind:'phrases', entry:entry, meaningKnown:true, fromJp:rawJ, analysis:note, addedVocabCount:addedVocab.length}], lastSmartBatch);
 const card = document.getElementById('smart-card');
 if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3881,7 +4063,7 @@ if(jp) existing.jp = jp;
 if(note) existing.n = note;
 } else {
 pid = uid(); noteReadded(lang,'phrases',{t:raw0});
-items('phrases').push({id:pid, t:raw0, r:(lang==='ko'?hangulToRomaji(raw0):''), jp:(jp||'意味を確認して編集'), n:note, ex:'', exJp:'', cat:inferCategory(raw0, jp)||'日常会話'});
+items('phrases').push({id:pid, t:raw0, r:(lang==='ko'?hangulToKana(raw0):''), jp:(jp||'意味を確認して編集'), n:note, ex:'', exJp:'', cat:inferCategory(raw0, jp)||'日常会話'});
 }
 const addedVocab = [];
 analysis.words.forEach(function(w){
@@ -3895,7 +4077,7 @@ addedVocab.push({kind:'vocab', id:vid, prev:null});
 lastSmartBatch = {lang:lang, items:[{kind:'phrases', id:pid, prev:null}].concat(addedVocab)};
 saveStore();
 render();
-const entry = {t:raw0, w:raw0, jp:(jp||'意味を確認して編集'), m:(jp||''), r:(lang==='ko'?hangulToRomaji(raw0):''), cat:'日常会話', pos:'表現', ex:'', exJp:''};
+const entry = {t:raw0, w:raw0, jp:(jp||'意味を確認して編集'), m:(jp||''), r:(lang==='ko'?hangulToKana(raw0):''), cat:'日常会話', pos:'表現', ex:'', exJp:''};
 renderSmartResults([{status:status, id:pid, kind:'phrases', entry:entry, meaningKnown:!!jp, analysis:note, addedVocabCount:addedVocab.length}], lastSmartBatch);
 const card = document.getElementById('smart-card');
 if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
@@ -4178,7 +4360,7 @@ function importItems(data){
       const cat = (CATEGORIES.indexOf(catRaw)>=0 && catRaw!=='未分類') ? catRaw
         : ((lexHit && lexHit.cat) || inferCategory(text, meaning) || (kind==='phrases' ? '日常会話' : 'その他'));
       const reading = code==='en' ? ''
-        : (importStr(item.reading) || importStr(item.r) || (lexHit && lexHit.r) || hangulToRomaji(text));
+        : (importStr(item.reading) || importStr(item.r) || hangulToKana(text));
       const example = importStr(item.example) || importStr(item.ex);
       const exampleJp = importStr(item.exampleJp) || importStr(item.exJp) || importStr(item.exampleMeaning);
       const id = uid()+'-'+(++seq);
