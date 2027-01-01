@@ -1083,6 +1083,82 @@ localStorage.setItem(KEY,JSON.stringify(store));
 }catch(err){} })();
 </script>
 <script>
+/* v49: 韓国語の重複・類似項目の整理（2027-01-01 ユーザー指示）。
+   意味・ニュアンスがほぼ同じ項目を代表1つに寄せ、他を取り除く。
+   丁寧形/タメ口のペアは学習価値があるため残す。
+   取り除く項目に付いていた印（旅行/覚えた/SRS/付箋）は代表項目へ引き継ぐ。
+   再シードで戻らないよう削除tombstoneにも記録する（手動再追加は可能）。 */
+(function(){ try{
+var KEY='kotoba-note-v1'; var raw=localStorage.getItem(KEY); if(!raw) return;
+var store=JSON.parse(raw); if(!store||!store.ko||store.cleanedKoDup20270101) return;
+var MAP=[["phrases", "좋아!", "phrases", "좋아"], ["phrases", "좋아요!", "phrases", "좋아요"], ["phrases", "좋아해요", "phrases", "좋아해요!"], ["phrases", "고마워요~", "phrases", "고마워요"], ["phrases", "고마워요!", "phrases", "고마워요"], ["phrases", "잠깐만요", "phrases", "잠깐만요!"], ["phrases", "대박", "phrases", "대박!"], ["phrases", "저도요", "phrases", "저도요!"], ["phrases", "감사합니다!", "phrases", "감사합니다"], ["phrases", "수고했어요!", "phrases", "수고했어요"], ["phrases", "대단하네요!", "phrases", "대단해요"], ["phrases", "뭐가요?", "vocab", "뭐가?"], ["phrases", "뭐가?", "vocab", "뭐가?"], ["phrases", "커피", "vocab", "커피"], ["phrases", "혼자", "vocab", "혼자"], ["phrases", "저는", "vocab", "저는"], ["phrases", "지금 뭐 하고 있어요?", "phrases", "뭐 하고 있어요?"], ["phrases", "지금 뭐 해요?", "phrases", "뭐 해요?"], ["phrases", "지금은 뭐 하고 있어요?", "phrases", "뭐 하고 있어요?"], ["phrases", "지금은 뭐 해?", "phrases", "뭐 해?"], ["phrases", "한국어가 어려워요", "phrases", "한국어는 어려워요"], ["phrases", "한국어 어려워요~", "phrases", "한국어는 어려워요"], ["phrases", "얼죽아", "phrases", "얼어 죽어도 아이스 아메리카노"], ["phrases", "파이팅", "phrases", "화이팅"], ["phrases", "스물일곱 살", "phrases", "저는 스물일곱 살이에요"], ["phrases", "멋지네요!", "phrases", "멋있네요"], ["phrases", "지금 조금 가능한데 목소리가 좀 달라요", "phrases", "지금 조금 가능한데 목소리가 좀 달라요 ㅋㅋㅋㅋ"], ["phrases", "아직 막 시작했어요!", "phrases", "이제 막 시작했어요"], ["phrases", "안녕하세요! 잘 부탁드려요", "phrases", "안녕하세요"], ["phrases", "처음 들어 봤어요! 사진 있어요?", "phrases", "처음 들어 봤어요"], ["vocab", "대박", "phrases", "대박!"], ["vocab", "아니에요", "phrases", "아니에요"], ["vocab", "얼마나", "phrases", "얼마나?"], ["vocab", "진짜", "phrases", "진짜?"], ["vocab", "왜", "vocab", "왜?"], ["vocab", "뭐", "vocab", "무엇 / 뭐"], ["vocab", "애기", "vocab", "아기"], ["vocab", "한국 사람", "vocab", "한국인"], ["vocab", "한국말", "vocab", "한국어"], ["vocab", "일어", "vocab", "일본어"], ["vocab", "유명해", "vocab", "유명하다"], ["vocab", "문제가", "vocab", "문제"], ["vocab", "많아서", "vocab", "많다"], ["vocab", "ㅜㅜ", "vocab", "ㅠㅠ"], ["vocab", "멋지다", "vocab", "멋있다"], ["vocab", "이제 막", "vocab", "막"], ["grammar", "〜したい／〜している", "grammar", "〜고 싶다（〜したい）"], ["grammar", "〜しましょうか", "grammar", "〜ㄹ까요?（〜しましょうか？）"], ["grammar", "〜してください", "grammar", "〜아/어 주세요（〜してください）"], ["grammar", "できる／できない", "grammar", "〜ㄹ 수 있다（〜できる）"], ["grammar", "〜なので", "grammar", "〜아서/어서（〜して、〜なので）"], ["grammar", "〜는데（〜だけど）", "grammar", "〜는데/인데（〜だけど）"], ["grammar", "否定", "grammar", "안＋動詞（〜しない）"], ["grammar", "語尾", "grammar", "〜네요（〜ですね）"]];
+var now=Date.now();
+function tk(kind,text){ return 'ko|'+kind+'|'+String(text||'').trim().toLowerCase(); }
+function dk(kind,text){ return 'ko|'+kind+'|'+String(text||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function textOf(it){ return String((it&&(it.t||it.w||it.title))||''); }
+function findItem(kind,text){ return (store.ko[kind]||[]).find(function(it){ return textOf(it)===text; })||null; }
+function idKey(kind,it){ return 'ko-'+(kind==='phrases'?'ph':'vc')+'-'+it.id; }
+var trip=null,prog=null,bm=null,del=null;
+try{ trip=JSON.parse(localStorage.getItem('kotoba-note-trip-v1')||'null'); }catch(e){}
+try{ prog=JSON.parse(localStorage.getItem('kotoba-note-progress-v1')||'null'); }catch(e){}
+try{ bm=JSON.parse(localStorage.getItem('kotoba-note-bookmark-v1')||'null'); }catch(e){}
+try{ del=JSON.parse(localStorage.getItem('kotoba-note-deleted-v1')||'null'); }catch(e){}
+if(!del||typeof del!=='object') del={version:1,deletedAt:{},addedAt:{}};
+if(!del.deletedAt) del.deletedAt={}; if(!del.addedAt) del.addedAt={};
+if(trip&&!Array.isArray(trip)){ if(!trip.addedAt)trip.addedAt={}; if(!trip.removedAt)trip.removedAt={}; if(!Array.isArray(trip.items))trip.items=[]; }
+if(prog&&typeof prog==='object'){ ['learnedAt','removedAt','srsAt','srsRemovedAt'].forEach(function(f){ if(!prog[f]||typeof prog[f]!=='object') prog[f]={}; }); if(!Array.isArray(prog.learned))prog.learned=[]; if(!prog.srs||typeof prog.srs!=='object')prog.srs={}; }
+if(!Array.isArray(store.learned)) store.learned=[];
+if(!store.srs||typeof store.srs!=='object') store.srs={};
+MAP.forEach(function(m){
+  var kind=m[0],rem=m[1],rk=m[2],rep=m[3];
+  var remIt=findItem(kind,rem), repIt=findItem(rk,rep);
+  var remTk=tk(kind,rem), repTk=tk(rk,rep);
+  /* 本体の覚えた/SRS（idキー）を代表へ */
+  if(remIt&&kind!=='grammar'){
+    var remId=idKey(kind,remIt);
+    var li=store.learned.indexOf(remId);
+    if(li>=0){ store.learned.splice(li,1); if(repIt&&rk!=='grammar'){ var repId=idKey(rk,repIt); if(store.learned.indexOf(repId)<0) store.learned.push(repId); } }
+    if(store.srs[remId]){ if(repIt&&rk!=='grammar'&&!store.srs[idKey(rk,repIt)]) store.srs[idKey(rk,repIt)]=store.srs[remId]; delete store.srs[remId]; }
+    if(remIt.trip&&repIt) repIt.trip=true;
+  }
+  /* 旅行フラグ別キー */
+  if(trip){
+    if(Array.isArray(trip)){
+      var ti=trip.indexOf(remTk);
+      if(ti>=0){ trip.splice(ti,1); if(trip.indexOf(repTk)<0) trip.push(repTk); }
+    }else{
+      var active=(remTk in trip.addedAt)&&trip.addedAt[remTk]>=(trip.removedAt[remTk]||0);
+      if(active){ trip.addedAt[repTk]=now; }
+      trip.removedAt[remTk]=now;
+      trip.items=trip.items.filter(function(k){ return k!==remTk; });
+      if(active&&trip.items.indexOf(repTk)<0) trip.items.push(repTk);
+    }
+  }
+  /* 覚えた/SRS別キー */
+  if(prog&&kind!=='grammar'){
+    var learnedActive=(prog.learned.indexOf(remTk)>=0)||((remTk in prog.learnedAt)&&prog.learnedAt[remTk]>=(prog.removedAt[remTk]||0));
+    if(learnedActive){ prog.learnedAt[repTk]=now; if(prog.learned.indexOf(repTk)<0) prog.learned.push(repTk); }
+    prog.learned=prog.learned.filter(function(k){ return k!==remTk; });
+    prog.removedAt[remTk]=now;
+    if(prog.srs[remTk]){ if(!prog.srs[repTk]){ prog.srs[repTk]=prog.srs[remTk]; prog.srsAt[repTk]=now; } delete prog.srs[remTk]; }
+    prog.srsRemovedAt[remTk]=now;
+  }
+  /* 付箋 */
+  if(bm&&bm.key===remTk){ bm={lang:'ko',kind:rk,key:repTk,text:rep,ts:now}; }
+  /* tombstone（再シード復活防止。手動再追加では addedAt が新しくなり戻る） */
+  del.deletedAt[dk(kind,rem)]=now;
+  /* 本体から除去 */
+  store.ko[kind]=(store.ko[kind]||[]).filter(function(it){ return textOf(it)!==rem; });
+});
+store.cleanedKoDup20270101=true;
+localStorage.setItem(KEY,JSON.stringify(store));
+if(trip) localStorage.setItem('kotoba-note-trip-v1',JSON.stringify(trip));
+if(prog) localStorage.setItem('kotoba-note-progress-v1',JSON.stringify(prog));
+if(bm) localStorage.setItem('kotoba-note-bookmark-v1',JSON.stringify(bm));
+localStorage.setItem('kotoba-note-deleted-v1',JSON.stringify(del));
+}catch(err){} })();
+</script>
+<script>
 /* ===== ユーザーデータ（端末のローカルストレージに保存） ===== */
 const LS_KEY = 'kotoba-note-v1';
 function emptyStore(){ return { en:{phrases:[],vocab:[],grammar:[]}, ko:{phrases:[],vocab:[],grammar:[]}, learned:[], srs:{} }; }
