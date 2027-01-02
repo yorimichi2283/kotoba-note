@@ -1145,6 +1145,7 @@ MAP.forEach(function(m){
   }
   /* 付箋 */
   if(bm&&bm.key===remTk){ bm={lang:'ko',kind:rk,key:repTk,text:rep,ts:now}; }
+  else if(bm&&bm.bookmarks&&bm.bookmarks.ko&&bm.bookmarks.ko.key===remTk){ bm.bookmarks.ko={lang:'ko',kind:rk,key:repTk,text:rep,ts:now}; }
   /* tombstone（再シード復活防止。手動再追加では addedAt が新しくなり戻る） */
   del.deletedAt[dk(kind,rem)]=now;
   /* 本体から除去 */
@@ -1350,7 +1351,7 @@ function marksCounts(){
   let learnedN=0, srsN=0;
   Object.keys(progressState.learnedAt).forEach(function(tk){ if(progressState.learnedAt[tk] >= (progressState.removedAt[tk]||0)) learnedN++; });
   Object.keys(progressState.srsRec).forEach(function(tk){ if((progressState.srsAt[tk]||0) >= (progressState.srsRemovedAt[tk]||0)) srsN++; });
-  return { learned:learnedN, srs:srsN, trip:tripSet.size, bookmark:!!bookmark, deleted:(typeof deletedCount==='function'?deletedCount():0) };
+  return { learned:learnedN, srs:srsN, trip:tripSet.size, bookmark:((bookmarks.en?1:0)+(bookmarks.ko?1:0)), bookmarkEn:!!bookmarks.en, bookmarkKo:!!bookmarks.ko, deleted:(typeof deletedCount==='function'?deletedCount():0) };
 }
 function isStandalone(){
   try{ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone); }
@@ -1360,7 +1361,7 @@ function updateDiag(){
   try{
     const c = marksCounts();
     const sum = document.getElementById('diag-summary');
-    if(sum) sum.textContent = '💾 保存状態：覚えた'+c.learned+'件／復習'+c.srs+'件／旅行'+c.trip+'件／付箋'+(c.bookmark?'あり':'なし');
+    if(sum) sum.textContent = '💾 保存状態：覚えた'+c.learned+'件／復習'+c.srs+'件／旅行'+c.trip+'件／付箋 英語'+(c.bookmarkEn?'あり':'なし')+'・韓国語'+(c.bookmarkKo?'あり':'なし');
     const det = document.getElementById('diag-detail');
     if(det) det.innerHTML =
       '開き方：' + (isStandalone() ? 'ホーム画面アプリ' : 'ブラウザ（Safari等）') + '<br>'
@@ -1380,7 +1381,7 @@ function marksBackupObject(){
     progress: progressSnapshot(),
     trip: { version:2, items:Array.from(tripSet), addedAt:tripAddedAt, removedAt:tripRemovedAt },
     deleted: _deletedSnapshot(),
-    bookmark: bookmark };
+    bookmark: bookmarkSnapshot() };
 }
 function exportMarks(){
   const ta = document.getElementById('marks-backup');
@@ -1403,9 +1404,8 @@ function applyMarksObject(data){
   if(data.trip) _mergeTripData(data.trip);
   _reconcileTripSet();
   if(data.deleted){ _mergeDeletedData(data.deleted); stripDeletedItems(); }
-  if(data.bookmark && data.bookmark.key){
-    if(!bookmark || (Number(data.bookmark.ts)||0) >= (Number(bookmark.ts)||0)) bookmark = data.bookmark;
-  }
+  if(data.bookmark) _mergeBookmarkData(data.bookmark);
+  if(data.bookmarks) _mergeBookmarkData({version:2, bookmarks:data.bookmarks, deletedAt:data.bookmarkDeletedAt||{}});
   _syncProgressFromMain(); _applyProgressToMain();
   ['en','ko'].forEach(function(l){ ['phrases','vocab'].forEach(function(kind){
     (store[l][kind]||[]).forEach(function(it){ it.trip = tripSet.has(tripKeyOf(l, kind, it)); });
@@ -1420,7 +1420,7 @@ function importMarks(){
     const data = JSON.parse(ta ? ta.value : '');
     if(!applyMarksObject(data)){ if(msg) msg.textContent='取り込めませんでした。バックアップのテキストをそのまま貼り付けてください。'; return; }
     const c = marksCounts();
-    if(msg) msg.textContent = '取り込みました。覚えた'+c.learned+'件／旅行'+c.trip+'件／付箋'+(c.bookmark?'あり':'なし');
+    if(msg) msg.textContent = '取り込みました。覚えた'+c.learned+'件／旅行'+c.trip+'件／付箋 英語'+(c.bookmarkEn?'あり':'なし')+'・韓国語'+(c.bookmarkKo?'あり':'なし');
     render();
   }catch(e){ if(msg) msg.textContent='取り込めませんでした。バックアップのテキストをそのまま貼り付けてください。'; }
 }
@@ -1573,31 +1573,80 @@ try{
      再シードで戻った削除済み項目も表示前に消える */
   if(stripDeletedItems()>0) saveStore();
 })();
-/* 「📌 付箋」は1つだけ。本体データとは別キー kotoba-note-bookmark-v1 に
-   テキストキー（言語|種別|テキスト）で保持するので、アップデート・シード再注入・
-   本体保存の失敗でも消えない。新たに付けると前の付箋は自動で外れる。 */
+/* 「📌 付箋」は英語・韓国語それぞれ1つずつ（v50〜、2027-01-02 ユーザー指示）。
+   本体データとは別キー kotoba-note-bookmark-v1 に言語ごとのスロットで保持するので、
+   アップデート・シード再注入・本体保存の失敗でも消えない。
+   同じ言語で新たに付けるとその言語の前の付箋だけが外れ、もう一方は残る。
+   旧形式（単一付箋 {lang,kind,key,text,ts} / {deleted}）はその言語側へ移行する。 */
 const BOOKMARK_KEY = 'kotoba-note-bookmark-v1';
 function bookmarkKeyOf(l, kind, it){ return l+'|'+kind+'|'+String((it&&(it.t||it.w||it.title))||'').trim().toLowerCase(); }
 function bookmarkTextOf(it){ return String((it&&(it.t||it.w||it.title))||''); }
-let bookmark = null; /* {lang, kind, key, text, ts} */
-let bookmarkDeletedAt = 0;
+let bookmarks = { en:null, ko:null }; /* 各 {lang, kind, key, text, ts} */
+let bookmarkDeletedAt = { en:0, ko:0 };
+function _validBookmark(bm, l){
+  return !!(bm && bm.lang===l && bm.kind && bm.key);
+}
+function _mergeBookmarkEntry(bm){
+  if(!bm || (bm.lang!=='en' && bm.lang!=='ko') || !bm.kind || !bm.key) return false;
+  const l = bm.lang, ts = Number(bm.ts)||0;
+  if(ts < (bookmarkDeletedAt[l]||0)) return false;
+  if(!bookmarks[l] || ts >= (Number(bookmarks[l].ts)||0)){ bookmarks[l] = bm; return true; }
+  return false;
+}
+function _mergeBookmarkDeleted(l, ts){
+  ts = Number(ts)||0; if(!ts) return false;
+  let changed = false;
+  if(ts > (bookmarkDeletedAt[l]||0)){ bookmarkDeletedAt[l] = ts; changed = true; }
+  if(bookmarks[l] && (Number(bookmarks[l].ts)||0) < bookmarkDeletedAt[l]){ bookmarks[l] = null; changed = true; }
+  return changed;
+}
+function _mergeBookmarkData(data){
+  if(!data || typeof data!=='object') return false;
+  let changed = false;
+  if(data.bookmarks && typeof data.bookmarks==='object'){
+    ['en','ko'].forEach(function(l){
+      if(data.deletedAt) changed = _mergeBookmarkDeleted(l, data.deletedAt[l]) || changed;
+      if(_validBookmark(data.bookmarks[l], l)) changed = _mergeBookmarkEntry(data.bookmarks[l]) || changed;
+    });
+    return changed;
+  }
+  if(data.key){ return _mergeBookmarkEntry(data); } /* 旧単一形式 */
+  if(data.deleted){ /* 旧形式の解除記録は両言語に適用（時刻比較で新しい付箋は残る） */
+    changed = _mergeBookmarkDeleted('en', data.deleted) || changed;
+    changed = _mergeBookmarkDeleted('ko', data.deleted) || changed;
+  }
+  return changed;
+}
+function bookmarkSnapshot(){
+  return { version:2, bookmarks:{ en:bookmarks.en, ko:bookmarks.ko },
+           deletedAt:{ en:bookmarkDeletedAt.en||0, ko:bookmarkDeletedAt.ko||0 } };
+}
 try{
   const _bm = localStorage.getItem(BOOKMARK_KEY);
-  if(_bm){ const _p = JSON.parse(_bm); if(_p && _p.lang && _p.kind && _p.key) bookmark = _p; else if(_p && _p.deleted) bookmarkDeletedAt = Number(_p.deleted)||0; }
+  if(_bm) _mergeBookmarkData(JSON.parse(_bm));
 }catch(e){}
 function saveBookmark(){
-  const val = bookmark ? bookmark : { deleted: bookmarkDeletedAt || Date.now() };
+  /* 書く前に別キーの現状をマージする：古いタブの保存でもう一方の言語の付箋を消さない。
+     自分の解除は deletedAt の時刻が新しいので復活しない。 */
+  try{
+    const _cur = localStorage.getItem(BOOKMARK_KEY);
+    if(_cur) _mergeBookmarkData(JSON.parse(_cur));
+  }catch(e){}
+  const val = bookmarkSnapshot();
   lsSet(BOOKMARK_KEY, JSON.stringify(val), '付箋');
   idbPut('bookmark', val);
   updateDiag();
 }
-function isBookmarked(kind, it){ return !!(bookmark && bookmark.lang===lang && bookmark.kind===kind && bookmark.key===bookmarkKeyOf(lang, kind, it)); }
+function isBookmarked(kind, it){
+  const bm = bookmarks[lang];
+  return !!(bm && bm.kind===kind && bm.key===bookmarkKeyOf(lang, kind, it));
+}
 function toggleBookmark(kind, id){
   const it = items(kind).find(x=>x.id===id);
   if(!it) return;
   const k = bookmarkKeyOf(lang, kind, it);
-  if(bookmark && bookmark.key===k){ bookmark = null; bookmarkDeletedAt = Date.now(); } /* 同じカードをもう一度押すと外れる */
-  else bookmark = { lang:lang, kind:kind, key:k, text:bookmarkTextOf(it), ts:Date.now() }; /* 付け替え：前の付箋は消える */
+  if(bookmarks[lang] && bookmarks[lang].key===k){ bookmarks[lang] = null; bookmarkDeletedAt[lang] = Date.now(); } /* 同じカードをもう一度押すとその言語の付箋だけ外れる */
+  else bookmarks[lang] = { lang:lang, kind:kind, key:k, text:bookmarkTextOf(it), ts:Date.now() }; /* 付け替え：同じ言語の前の付箋だけ消える */
   saveBookmark();
   render();
 }
@@ -1606,23 +1655,34 @@ function bookmarkBtnHtml(kind, id){
   const on = !!(it && isBookmarked(kind, it));
   return '<button class="mini-btn bookmark-btn'+(on?' on':'')+'" onclick="toggleBookmark(\''+kind+'\',\''+id+'\')">'+(on?'📌 付箋ここ':'📌 付箋')+'</button>';
 }
+function _bmPreview(bm){
+  const kindLabel = bm.kind==='phrases' ? 'フレーズ' : (bm.kind==='vocab' ? '単語' : '文法');
+  const text = String(bm.text||'');
+  return kindLabel+'：'+(text.length>28 ? text.slice(0,28)+'…' : text);
+}
 function updateBookmarkBar(){
   const bar = document.getElementById('bookmark-bar');
   if(!bar) return;
-  if(!bookmark){
-    bar.innerHTML = '<span class="bm-hint">📌 カードの「付箋」ボタンで、続きを読む場所に付箋を付けられます（1つだけ・付け替え式）</span>';
-    return;
+  const cur = bookmarks[lang];
+  const otherLang = lang==='en' ? 'ko' : 'en';
+  const other = bookmarks[otherLang];
+  const curLabel = lang==='en' ? '英語' : '韓国語';
+  const otherLabel = otherLang==='en' ? '英語' : '韓国語';
+  let html = '';
+  if(cur){
+    html += '<button class="bm-jump" onclick="jumpToBookmark()">📌 '+curLabel+'の付箋へ飛ぶ</button>'
+      + '<span class="bm-where">'+escapeHtml(_bmPreview(cur))+'</span>';
+  }else{
+    html += '<span class="bm-hint">📌 '+curLabel+'の付箋はまだありません。カードの「付箋」ボタンで付けられます（英語・韓国語それぞれ1つ）</span>';
   }
-  const kindLabel = bookmark.kind==='phrases' ? 'フレーズ' : (bookmark.kind==='vocab' ? '単語' : '文法');
-  const langLabel = bookmark.lang==='en' ? '英語' : '韓国語';
-  const text = String(bookmark.text||'');
-  const preview = text.length>40 ? text.slice(0,40)+'…' : text;
-  bar.innerHTML = '<button class="bm-jump" onclick="jumpToBookmark()">📌 付箋へ飛ぶ</button>'
-    + '<span class="bm-where">'+escapeHtml(langLabel+'・'+kindLabel+'：'+preview)+'</span>';
+  if(other){
+    html += '<button class="mini-btn bookmark-btn" onclick="jumpToBookmark(\''+otherLang+'\')">📌 '+otherLabel+'：'+escapeHtml(_bmPreview(other))+'</button>';
+  }
+  bar.innerHTML = html;
 }
-function jumpToBookmark(){
-  if(!bookmark) return;
-  const bm = bookmark;
+function jumpToBookmark(targetLang){
+  const bm = bookmarks[targetLang || lang];
+  if(!bm) return;
   const exists = (store[bm.lang] && store[bm.lang][bm.kind] || []).some(it=>bookmarkKeyOf(bm.lang, bm.kind, it)===bm.key);
   if(!exists){ render(); return; } /* 対象が一時的に見つからなくても付箋は消さない（付け替え・削除時のみ消える） */
   if(lang!==bm.lang) setLang(bm.lang);
@@ -1685,14 +1745,7 @@ function uid(){ return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1000
     let changed = false;
     if(vals[0]){ _mergeProgressData(vals[0]); changed = true; }
     if(vals[1]){ _mergeTripData(vals[1]); _reconcileTripSet(); changed = true; }
-    const bm = vals[2];
-    if(bm && bm.key){
-      const bmTs = Number(bm.ts)||0;
-      if(bmTs > bookmarkDeletedAt && (!bookmark || bmTs >= (Number(bookmark.ts)||0))){ bookmark = bm; changed = true; }
-    } else if(bm && bm.deleted){
-      if((Number(bm.deleted)||0) > bookmarkDeletedAt) bookmarkDeletedAt = Number(bm.deleted)||0;
-      if(bookmark && (Number(bookmark.ts)||0) < bookmarkDeletedAt){ bookmark = null; changed = true; }
-    }
+    if(vals[2]){ if(_mergeBookmarkData(vals[2])) changed = true; }
     if(vals[3]){ _mergeDeletedData(vals[3]); if(stripDeletedItems()>0) changed = true; }
     if(changed){
       _syncProgressFromMain(); _applyProgressToMain();
@@ -2136,7 +2189,7 @@ function doDelete(kind, id){
   store[lang][kind] = items(kind).filter(x=>x.id!==id);
   if(_del){ noteDeleted(lang, kind, _del); }
   if(_del && kind!=='grammar'){ const _tk = tripKeyOf(lang, kind, _del); _maxTs(tripRemovedAt, _tk, Date.now()); tripSet.delete(_tk); saveTripSet(); noteProgressRemovedByText(lang, kind, _del); }
-  if(_del && bookmark && bookmark.key===bookmarkKeyOf(lang, kind, _del)){ bookmark = null; bookmarkDeletedAt = Date.now(); saveBookmark(); }
+  if(_del && bookmarks[lang] && bookmarks[lang].key===bookmarkKeyOf(lang, kind, _del)){ bookmarks[lang] = null; bookmarkDeletedAt[lang] = Date.now(); saveBookmark(); }
   learned.delete(lang+(kind==='phrases'?'-ph-':'-vc-')+id);
   delete store.srs[lang+(kind==='phrases'?'-ph-':'-vc-')+id];
   if(editing && editing.kind===kind && editing.id===id) editing=null;
