@@ -428,6 +428,8 @@
 .bookmark-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 12px}
 .bookmark-bar .bm-jump{background:#f79009;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;min-height:42px}
 .bookmark-bar .bm-jump:active{transform:scale(.97)}
+.bookmark-bar .bm-jump.other{background:var(--surface);color:#b54708;border:2px solid #f79009}
+.bookmark-bar .bm-jump[disabled]{background:var(--surface);color:var(--muted);border:2px dashed var(--line);cursor:default;opacity:.75}
 .bookmark-bar .bm-where{font-size:13px;color:var(--muted);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .bookmark-bar .bm-hint{font-size:13px;color:var(--muted);font-weight:600}
 .save-warning{background:#b42318;color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-weight:800;font-size:14px}
@@ -1663,20 +1665,23 @@ function _bmPreview(bm){
 function updateBookmarkBar(){
   const bar = document.getElementById('bookmark-bar');
   if(!bar) return;
-  const cur = bookmarks[lang];
-  const otherLang = lang==='en' ? 'ko' : 'en';
-  const other = bookmarks[otherLang];
-  const curLabel = lang==='en' ? '英語' : '韓国語';
-  const otherLabel = otherLang==='en' ? '英語' : '韓国語';
+  /* v51: 英語・韓国語どちらの画面でも、両方の付箋ボタンを常に出す。
+     未設定の言語も「まだなし」ボタンとして見えるようにし、
+     「韓国語のやつに付箋に行くボタンがない」状態にしない。 */
   let html = '';
-  if(cur){
-    html += '<button class="bm-jump" onclick="jumpToBookmark()">📌 '+curLabel+'の付箋へ飛ぶ</button>'
-      + '<span class="bm-where">'+escapeHtml(_bmPreview(cur))+'</span>';
-  }else{
-    html += '<span class="bm-hint">📌 '+curLabel+'の付箋はまだありません。カードの「付箋」ボタンで付けられます（英語・韓国語それぞれ1つ）</span>';
-  }
-  if(other){
-    html += '<button class="mini-btn bookmark-btn" onclick="jumpToBookmark(\''+otherLang+'\')">📌 '+otherLabel+'：'+escapeHtml(_bmPreview(other))+'</button>';
+  ['en','ko'].forEach(function(l){
+    const bm = bookmarks[l];
+    const label = l==='en' ? '英語' : '韓国語';
+    if(bm){
+      html += '<button class="bm-jump'+(l===lang?'':' other')+'" onclick="jumpToBookmark(\''+l+'\')">📌 '+label+'の付箋へ飛ぶ</button>'
+        + '<span class="bm-where">'+escapeHtml(_bmPreview(bm))+'</span>';
+    }else{
+      html += '<button class="bm-jump" disabled>📌 '+label+'の付箋（まだなし）</button>';
+    }
+  });
+  if(!bookmarks[lang]){
+    const curLabel = lang==='en' ? '英語' : '韓国語';
+    html += '<span class="bm-hint">'+curLabel+'はカードの「📌 付箋」ボタンで付けられます</span>';
   }
   bar.innerHTML = html;
 }
